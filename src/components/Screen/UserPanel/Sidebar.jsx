@@ -473,36 +473,9 @@ const Sidebar = ({ isOpen, onClose }) => {
                 }}
               />
               <NavLink
-                to={AuthenticatedUserRouters.FIXED_STAKING_YIELD}
-                icon="fa-solid fa-lock"
-                text="Fixed Staking Yield"
-                onClose={() => {
-                  onClose();
-                  setOpenDropdown(null); // close all dropdowns on link click
-                }}
-              />
-              <NavLink
-                to={AuthenticatedUserRouters.STAKING_HISTORY}
-                icon="fa-solid fa-coins"
-                text="Staking History"
-                onClose={() => {
-                  onClose();
-                  setOpenDropdown(null); // close all dropdowns on link click
-                }}
-              />
-              <NavLink
                 to={AuthenticatedUserRouters.AWARD_REWARD_HISTORY}
                 icon="fa-solid fa-award"
                 text="Award Reward Income"
-                onClose={() => {
-                  onClose();
-                  setOpenDropdown(null); // close all dropdowns on link click
-                }}
-              />
-              <NavLink
-                to={AuthenticatedUserRouters.ROYALTY_CLUB_INCOME}
-                icon="fa-solid fa-crown"
-                text="Royalty Club Income"
                 onClose={() => {
                   onClose();
                   setOpenDropdown(null); // close all dropdowns on link click
@@ -718,24 +691,6 @@ const Sidebar = ({ isOpen, onClose }) => {
                 }}
               />
               <NavLink
-                to={AuthenticatedAdminRouters.FIXED_STAKING_YIELD}
-                icon="fa-solid fa-lock"
-                text="Fixed Staking Yield"
-                onClose={() => {
-                  onClose();
-                  setOpenDropdown(null); // close all dropdowns on link click
-                }}
-              />
-              <NavLink
-                to={AuthenticatedUserRouters.STAKING_HISTORY}
-                icon="fa-solid fa-coins"
-                text="Staking History"
-                onClose={() => {
-                  onClose();
-                  setOpenDropdown(null); // close all dropdowns on link click
-                }}
-              />
-              <NavLink
                 to={AuthenticatedAdminRouters.ACHIEVEMENT_REWARDS}
                 icon="fa-solid fa-trophy"
                 text="Achievement Rewards"
@@ -810,32 +765,6 @@ const Sidebar = ({ isOpen, onClose }) => {
               />
             </SidebarDropdown>
 
-            {/* <SidebarDropdown
-              id="global-achievers"
-              icon="fa-solid fa-money-bill-transfer"
-              text="Global Achievers"
-              openDropdown={openDropdown}
-              setOpenDropdown={setOpenDropdown}
-            >
-              <NavLink
-                to={AuthenticatedAdminRouters.MANAGE_GLOBAL_ACHIEVERS_CLUB}
-                icon="fa-solid fa-sack-dollar"
-                text="Achievers Club"
-                onClose={() => {
-                  onClose();
-                  setOpenDropdown(null); // close all dropdowns on link click
-                }}
-              />
-              <NavLink
-                to={AuthenticatedAdminRouters.GLOBAL_ACHIEVERS}
-                icon="fa-solid fa-trophy"
-                text="Achievers history"
-                onClose={() => {
-                  onClose();
-                  setOpenDropdown(null); // close all dropdowns on link click
-                }}
-              />
-            </SidebarDropdown> */}
             <SidebarDropdown
               id="manage-support"
               icon="fa-solid fa-headset"

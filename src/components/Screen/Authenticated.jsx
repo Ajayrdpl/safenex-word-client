@@ -26,7 +26,6 @@ import InactiveUsers from "../../screens/AdminPanel/InactiveUsers";
 import WithdrawalRequest from "../../screens/AdminPanel/WithdrawalRequest";
 import ApprovedWithdrawal from "../../screens/AdminPanel/ApprovedWithdrawal";
 import RejectedWithdrawal from "../../screens/AdminPanel/RejectedWithdrawal";
-import GlobalAchievers from "../../screens/AdminPanel/GlobalAchievers";
 import TotalTransactions from "../../screens/AdminPanel/TotalTransactions";
 import TradingList from "../../screens/AdminPanel/TradingList";
 import IncomeHistory from "../../screens/AdminPanel/IncomeHistory";
@@ -39,7 +38,6 @@ import RankRewardHistory from "../../screens/AdminPanel/RankRewardHistory";
 import InvestmentHistoryPage from "../../screens/UserPanel/InvestmentHistoryPage";
 import TradingIncomeHistory from "../../screens/UserPanel/TradingIncomeHistory";
 import LevelIncomeHistoryPage from "../../screens/UserPanel/LevelIncomeHistoryPage";
-import UserGlobalAchievers from "../../screens/UserPanel/UserGlobalAchievers";
 import UserMatchingIncomeHistory from "../../screens/UserPanel/UserMatchingIncomeHistory";
 import UserReferralIncomeHistory from "../../screens/UserPanel/UserReferralIncomeHistory";
 import Transactions from "../../screens/UserPanel/Transactions";
@@ -62,7 +60,6 @@ import UserFundRequest from "../../screens/AdminPanel/UserFundRequest";
 import UserFundAccepted from "../../screens/AdminPanel/UserFundAccepted";
 import UserFundRejected from "../../screens/AdminPanel/UserFundRejected";
 import ManageRankAndReward from "../../screens/AdminPanel/ManageRankAndReward";
-import GlobalAchieversClub from "../../screens/AdminPanel/GlobalAchieversClub";
 import PendingTickets from "../../screens/AdminPanel/PendingTickets";
 import ClosedTickets from "../../screens/AdminPanel/ClosedTickets";
 import AiTrade from "./UserPanel/AiTrade";
@@ -83,16 +80,12 @@ import PlanHistory from "../../screens/UserPanel/PlanHistory";
 import PlanReinvestment from "../../screens/UserPanel/PlanReinvestment";
 import UserSingleLegIncome from "../../screens/UserPanel/UserSingleLegIncome";
 import UserROIIncome from "../../screens/UserPanel/UserROIIncome";
-import RoyaltyClubIncome from "../../screens/UserPanel/RoyaltyClubIncome";
 import ManageRewardTiers from "../../screens/AdminPanel/ManageRewardTiers";
 import AwardRewardHistory from "../../screens/AdminPanel/AwardRewardHistory";
-import FixedStakingYield from "../../screens/UserPanel/FixedStakingYield";
 import InvestmentPackages from "../../screens/UserPanel/InvestmentPackages";
 import UserAwardRewards from "../../screens/UserPanel/UserAwardRewards";
 import UserAwardRewardHistory from "../../screens/UserPanel/UserAwardRewardHistory";
 import AdminAwardManagement from "../../screens/AdminPanel/AdminAwardManagement";
-import TokenPocketStaking from "../../screens/UserPanel/TokenPocketStaking";
-import StakingHistory from "../../screens/UserPanel/StakingHistory";
 
 const Authenticated = () => {
   const role = useSelector((state) => state?.isLoggedUser?.role);
@@ -164,20 +157,20 @@ const Authenticated = () => {
               element={<TradingIncomeHistory />}
             />
             <Route
+              path={AuthenticatedUserRouters.AWARD_REWARDS}
+              element={<UserAwardRewards />}
+            />
+            <Route
+              path={AuthenticatedUserRouters.AWARD_REWARD_HISTORY}
+              element={<UserAwardRewardHistory />}
+            />
+            <Route
               path={AuthenticatedUserRouters.RANK_REWARD_HISTORY}
               element={<UserRankRewardHistory />}
             />
             <Route
               path={AuthenticatedUserRouters.LEVEL_INCOME_HISTORY}
               element={<LevelIncomeHistoryPage />}
-            />
-            <Route
-              path={AuthenticatedUserRouters.ROYALTY_CLUB_INCOME}
-              element={<RoyaltyClubIncome />}
-            />
-            <Route
-              path={AuthenticatedUserRouters.GLOBAL_ACHIEVERS}
-              element={<UserGlobalAchievers />}
             />
             <Route
               path={AuthenticatedUserRouters.MATCHING_INCOME_HISTORY}
@@ -260,32 +253,12 @@ const Authenticated = () => {
               element={<UserSingleLegIncome />}
             />
             <Route
-              path={AuthenticatedUserRouters.FIXED_STAKING_YIELD}
-              element={<FixedStakingYield />}
-            />
-            <Route
-              path={AuthenticatedUserRouters.AWARD_REWARDS}
-              element={<UserAwardRewards />}
-            />
-            <Route
-              path={AuthenticatedUserRouters.AWARD_REWARD_HISTORY}
-              element={<UserAwardRewardHistory />}
-            />
-            <Route
-              path={AuthenticatedUserRouters.TOKEN_POCKET_STAKING}
-              element={<TokenPocketStaking />}
-            />
-            <Route
               path={AuthenticatedUserRouters.STAKING_PLANS}
               element={<StakingPlans />}
             />
             <Route
               path={AuthenticatedUserRouters.STAKING_INCOME_HISTORY}
               element={<UserStakingIncomeHistory />}
-            />
-            <Route
-              path={AuthenticatedUserRouters.STAKING_HISTORY}
-              element={<StakingHistory />}
             />
           </Route>
 
@@ -327,10 +300,6 @@ const Authenticated = () => {
             <Route
               path={AuthenticatedAdminRouters.REJECTED_WITHDRAWAL_REQUEST}
               element={<RejectedWithdrawal />}
-            />
-            <Route
-              path={AuthenticatedAdminRouters.GLOBAL_ACHIEVERS}
-              element={<GlobalAchievers />}
             />
             <Route
               path={AuthenticatedAdminRouters.TOTAL_TRANSACTIONS}
@@ -410,10 +379,6 @@ const Authenticated = () => {
               element={<ManageRankAndReward />}
             />
             <Route
-              path={AuthenticatedAdminRouters.MANAGE_GLOBAL_ACHIEVERS_CLUB}
-              element={<GlobalAchieversClub />}
-            />
-            <Route
               path={AuthenticatedAdminRouters.PENDING_TICKETS}
               element={<PendingTickets />}
             />
@@ -448,10 +413,6 @@ const Authenticated = () => {
             <Route
               path={AuthenticatedAdminRouters.TRADING_INCOME_HISTORY}
               element={<TradingList />}
-            />
-            <Route
-              path={AuthenticatedAdminRouters.FIXED_STAKING_YIELD}
-              element={<FixedStakingYield />}
             />
             <Route
               path={AuthenticatedAdminRouters.ACHIEVEMENT_REWARDS}
