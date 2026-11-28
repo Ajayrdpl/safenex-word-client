@@ -644,3 +644,13 @@ export const deleteRewardTierAdmin = async (id) => {
     return error?.response?.data || error;
   }
 };
+
+
+export const getAdminStakingIncomeHistory = async () => {
+  try {
+    const response = await Axios.get(`${adminApi}/staking-income-history`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+};

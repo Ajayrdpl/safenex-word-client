@@ -630,3 +630,13 @@ export const getAllRewardTiers = async () => {
     return { success: false, message: typeof message === 'string' ? message : 'Failed to fetch reward tiers' };
   }
 };
+
+
+export async function getUserStakingIncomeHistory() {
+  try {
+    const response = await Axios.get(`${userApi}/staking-income-history`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+}

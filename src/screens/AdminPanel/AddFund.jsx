@@ -113,13 +113,20 @@ const AddFund = () => {
       toast.error("Minimum investment amount is $10");
       return;
     }
-    if (selectedPlan && numberAmount < selectedPlan.minAmount) {
-      toast.error(`Minimum amount for ${selectedPlan.title} is $${selectedPlan.minAmount}`);
-      return;
-    }
-    if (selectedPlan && selectedPlan.maxAmount > 0 && numberAmount > selectedPlan.maxAmount) {
-      toast.error(`Maximum amount for ${selectedPlan.title} is $${selectedPlan.maxAmount}`);
-      return;
+    if (selectedPlan?.planType === "STAKING") {
+      if (numberAmount % 10 !== 0) {
+        toast.error("Staking amount must be in multiples of $10 (e.g. $10, $20, $30)");
+        return;
+      }
+    } else {
+      if (selectedPlan && numberAmount < selectedPlan.minAmount) {
+        toast.error(`Minimum amount for ${selectedPlan.title} is $${selectedPlan.minAmount}`);
+        return;
+      }
+      if (selectedPlan && selectedPlan.maxAmount > 0 && numberAmount > selectedPlan.maxAmount) {
+        toast.error(`Maximum amount for ${selectedPlan.title} is $${selectedPlan.maxAmount}`);
+        return;
+      }
     }
 
     dispatch(setLoading(true));

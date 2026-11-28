@@ -52,6 +52,10 @@ import WalletDepositPage from "../../screens/UserPanel/WalletDepositPage";
 import DepositWalletHistory from "../../screens/UserPanel/DepositWalletHistory";
 import DepositCardPage from "../../screens/UserPanel/DepositCardPage";
 import ManagePackage from "../../screens/AdminPanel/ManagePackages";
+import ManageStakingPlans from "../../screens/AdminPanel/ManageStakingPlans";
+import StakingPlans from "../../screens/UserPanel/StakingPlans";
+import UserStakingIncomeHistory from "../../screens/UserPanel/UserStakingIncomeHistory";
+import AdminStakingIncomeHistory from "../../screens/AdminPanel/AdminStakingIncomeHistory";
 import AddFund from "../../screens/AdminPanel/AddFund";
 import AddFundHistory from "../../screens/AdminPanel/AddFundHistory";
 import UserFundRequest from "../../screens/AdminPanel/UserFundRequest";
@@ -272,6 +276,14 @@ const Authenticated = () => {
               element={<TokenPocketStaking />}
             />
             <Route
+              path={AuthenticatedUserRouters.STAKING_PLANS}
+              element={<StakingPlans />}
+            />
+            <Route
+              path={AuthenticatedUserRouters.STAKING_INCOME_HISTORY}
+              element={<UserStakingIncomeHistory />}
+            />
+            <Route
               path={AuthenticatedUserRouters.STAKING_HISTORY}
               element={<StakingHistory />}
             />
@@ -364,6 +376,14 @@ const Authenticated = () => {
             <Route
               path={AuthenticatedAdminRouters.MANAGE_PLANS}
               element={<ManagePlans />}
+            />
+            <Route
+              path={AuthenticatedAdminRouters.MANAGE_STAKING_PLANS}
+              element={<ManageStakingPlans />}
+            />
+            <Route
+              path={AuthenticatedAdminRouters.STAKING_INCOME_HISTORY}
+              element={<AdminStakingIncomeHistory />}
             />
             <Route
               path={AuthenticatedAdminRouters.ADD_FUND}

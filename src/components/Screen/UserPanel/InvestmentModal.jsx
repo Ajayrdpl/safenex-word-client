@@ -31,11 +31,21 @@ const InvestmentModal = ({ plan, onClose }) => {
 
   useEffect(() => {
     console.log("plan", plan)
-    // Use plan min if it's higher than global minimum, otherwise use global minimum
-    const initialAmount = plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT;
-    setAmount(initialAmount);
-    // Default to 360 Days Lock (+6% monthly)
-    setSelectedStakePlan(fixedStakePlans[2]);
+    if (plan?.planType === "STAKING") {
+      setAmount(10);
+      setSelectedStakePlan({
+        label: `${plan.lockPeriod || plan.duration} Days Lock`,
+        lockPeriod: plan.lockPeriod || plan.duration || 180,
+        bonusPercent: plan.monthlyRoiMin || 5,
+        totalReturn: plan.totalRoi || 0,
+      });
+    } else {
+      // Use plan min if it's higher than global minimum, otherwise use global minimum
+      const initialAmount = plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT;
+      setAmount(initialAmount);
+      // Default to 360 Days Lock (+6% monthly)
+      setSelectedStakePlan(fixedStakePlans[2]);
+    }
   }, [plan]);
 
   const USDT_ADDRESS = import.meta.env.VITE_USDT_ADDRESS || "0x55d398326f99059fF775485246999027B3197955";
@@ -62,18 +72,25 @@ const InvestmentModal = ({ plan, onClose }) => {
       return;
     }
 
-    // Determine the actual minimum (plan min or global minimum, whichever is higher)
-    const actualMinimum = plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT;
+    if (plan?.planType === "STAKING") {
+      if (numberAmount < 10 || numberAmount % 10 !== 0) {
+        toast.error(`Staking amount must be in multiples of ${getMoneySymbol()}10 (e.g. 10, 20, 30)`);
+        return;
+      }
+    } else {
+      // Determine the actual minimum (plan min or global minimum, whichever is higher)
+      const actualMinimum = plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT;
 
-    if (numberAmount < actualMinimum) {
-      toast.error(`Minimum investment amount is ${getMoneySymbol()}${actualMinimum}`);
-      return;
-    }
+      if (numberAmount < actualMinimum) {
+        toast.error(`Minimum investment amount is ${getMoneySymbol()}${actualMinimum}`);
+        return;
+      }
 
-    // Check if amount exceeds plan max (if plan has max)
-    if (plan?.max && plan.max !== Infinity && numberAmount > plan.max) {
-      toast.error(`Maximum investment amount for this plan is ${getMoneySymbol()}${plan.max}`);
-      return;
+      // Check if amount exceeds plan max (if plan has max)
+      if (plan?.max && plan.max !== Infinity && numberAmount > plan.max) {
+        toast.error(`Maximum investment amount for this plan is ${getMoneySymbol()}${plan.max}`);
+        return;
+      }
     }
     try {
       console.log("🚀 [Frontend] Starting payment process...");
@@ -275,10 +292,21 @@ const InvestmentModal = ({ plan, onClose }) => {
 
   if (!plan) return null;
 
+  const isStakingPlan = plan?.planType === "STAKING";
   // Calculate the actual minimum (plan min or global minimum, whichever is higher)
-  const actualMinimum = plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT;
+  const actualMinimum = isStakingPlan ? 10 : (plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT);
   const numberAmount = Number(amount);
-  const isAmountValid = amount && numberAmount >= actualMinimum && (!plan?.max || plan.max === Infinity || numberAmount <= plan.max);
+  const isMultipleOfTen = numberAmount >= 10 && numberAmount % 10 === 0;
+  const isAmountValid = isStakingPlan
+    ? Boolean(amount && isMultipleOfTen)
+    : Boolean(amount && numberAmount >= actualMinimum && (!plan?.max || plan.max === Infinity || numberAmount <= plan.max));
+
+  const handleStepAmount = (delta) => {
+    const current = Number(amount) || 0;
+    const base = Math.floor(current / 10) * 10;
+    const next = delta > 0 ? base + 10 : Math.max(10, (current % 10 === 0 ? current : base + 10) - 10);
+    setAmount(next);
+  };
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50" style={{ pointerEvents: isLoading ? 'none' : 'auto' }}>
@@ -314,61 +342,112 @@ const InvestmentModal = ({ plan, onClose }) => {
 
           <div>
             <label className="text-sm text-slate-400 mb-2 block">
-              Investment Amount ({getMoneySymbol()})
+              {isStakingPlan ? `Stake Amount (${getMoneySymbol()} in multiples of 10)` : `Investment Amount (${getMoneySymbol()})`}
             </label>
-            <input
-              type="number"
-              value={amount}
-              onChange={handleChange}
-              min={actualMinimum}
-              placeholder={`Enter amount (minimum ${getMoneySymbol()}${actualMinimum})`}
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 px-4 text-white text-lg focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
-              onKeyDown={(e) => ['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
-              onWheel={(e) => e.target.blur()}
-              disabled={isLoading}
-            />
-            {amount && numberAmount < actualMinimum && (
-              <p className="text-red-400 text-xs mt-1">
+            <div className="flex items-center gap-2">
+              {isStakingPlan && (
+                <button
+                  type="button"
+                  onClick={() => handleStepAmount(-10)}
+                  disabled={isLoading || numberAmount <= 10}
+                  className="h-12 w-12 shrink-0 rounded-xl bg-slate-900 border border-slate-700 text-white text-xl font-bold hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                >
+                  −
+                </button>
+              )}
+              <input
+                type="number"
+                step={isStakingPlan ? "10" : "any"}
+                value={amount}
+                onChange={handleChange}
+                min={actualMinimum}
+                placeholder={`Enter amount (minimum ${getMoneySymbol()}${actualMinimum})`}
+                className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 px-4 text-white text-lg text-center sm:text-left focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
+                onKeyDown={(e) => ['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
+                onWheel={(e) => e.target.blur()}
+                disabled={isLoading}
+              />
+              {isStakingPlan && (
+                <button
+                  type="button"
+                  onClick={() => handleStepAmount(10)}
+                  disabled={isLoading}
+                  className="h-12 w-12 shrink-0 rounded-xl bg-amber-500 text-slate-950 text-xl font-bold hover:bg-amber-400 disabled:opacity-40 cursor-pointer transition-colors"
+                >
+                  +
+                </button>
+              )}
+            </div>
+            {amount !== "" && numberAmount < actualMinimum && (
+              <p className="text-red-400 text-xs mt-1.5">
                 Minimum investment amount is {getMoneySymbol()}{actualMinimum}
+              </p>
+            )}
+            {isStakingPlan && amount !== "" && numberAmount >= 10 && numberAmount % 10 !== 0 && (
+              <p className="text-red-400 text-xs mt-1.5">
+                Amount must be in multiples of {getMoneySymbol()}10 (e.g. {getMoneySymbol()}10, {getMoneySymbol()}20, {getMoneySymbol()}30)
               </p>
             )}
           </div>
 
-          {/* Fixed Stake Period Dropdown */}
-          <div>
-            <label className="text-sm text-slate-400 mb-2 block">
-              Staking Period (Optional)
-            </label>
-            <select
-              value={selectedStakePlan ? JSON.stringify(selectedStakePlan) : ""}
-              onChange={(e) => setSelectedStakePlan(JSON.parse(e.target.value))}
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 px-4 text-white text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
-              disabled={isLoading}
-            >
-              {fixedStakePlans.map((plan, index) => (
-                <option key={index} value={JSON.stringify(plan)}>
-                  {plan.label}
-                </option>
-              ))}
-            </select>
-            {selectedStakePlan && selectedStakePlan.lockPeriod > 0 && (
-              <div className="mt-2 p-2 bg-blue-900/20 border border-blue-500/30 rounded-lg">
-                <p className="text-xs text-blue-300">
-                  🔒 <strong>Lock Bonus:</strong> +{selectedStakePlan.bonusPercent}% monthly for {selectedStakePlan.lockPeriod} days
-                </p>
-                <p className="text-xs text-blue-400 mt-1">
-                  💰 <strong>Total Return:</strong> ~{selectedStakePlan.totalReturn}% over lock period
-                </p>
-              </div>
-            )}
-          </div>
+          {/* Fixed Stake Period Info or Optional Dropdown */}
+          {isStakingPlan ? (
+            <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-1">
+              <p className="text-xs text-amber-300 font-semibold">
+                🔒 Lock Period: {plan.lockPeriod || plan.duration} Days
+              </p>
+              <p className="text-xs text-emerald-300">
+                💰 Monthly Staking Yield:{" "}
+                {plan.monthlyRoiMin
+                  ? `${plan.monthlyRoiMin}% – ${plan.monthlyRoiMax}% / month`
+                  : `${plan.dailyRoi}% daily`}
+              </p>
+            </div>
+          ) : (
+            <div>
+              <label className="text-sm text-slate-400 mb-2 block">
+                Staking Period (Optional)
+              </label>
+              <select
+                value={selectedStakePlan ? JSON.stringify(selectedStakePlan) : ""}
+                onChange={(e) => setSelectedStakePlan(JSON.parse(e.target.value))}
+                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 px-4 text-white text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
+                disabled={isLoading}
+              >
+                {fixedStakePlans.map((sp, index) => (
+                  <option key={index} value={JSON.stringify(sp)}>
+                    {sp.label}
+                  </option>
+                ))}
+              </select>
+              {selectedStakePlan && selectedStakePlan.lockPeriod > 0 && (
+                <div className="mt-2 p-2 bg-blue-900/20 border border-blue-500/30 rounded-lg">
+                  <p className="text-xs text-blue-300">
+                    🔒 <strong>Lock Bonus:</strong> +{selectedStakePlan.bonusPercent}% monthly for {selectedStakePlan.lockPeriod} days
+                  </p>
+                  <p className="text-xs text-blue-400 mt-1">
+                    💰 <strong>Total Return:</strong> ~{selectedStakePlan.totalReturn}% over lock period
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
-          <div className="text-xs text-slate-500 p-3 bg-slate-900/50 rounded-lg">
-            You are investing **{amount}
-            {getMoneySymbol()}** in the **{plan.title}** plan.
-            {selectedStakePlan && selectedStakePlan.lockPeriod > 0 ? (
+          <div className="text-xs text-slate-400 p-3 bg-slate-900/50 rounded-lg leading-relaxed">
+            You are investing{" "}
+            <strong className="text-white">
+              {getMoneySymbol()}{amount || 0}
+            </strong>{" "}
+            in <strong className="text-white">{plan.title}</strong>.
+            {isStakingPlan ? (
               <>
-                {" "}Your funds will be <strong>locked for {selectedStakePlan.lockPeriod} days</strong> and you'll receive <strong>flexible trading ROI + {selectedStakePlan.bonusPercent}% monthly staking bonus</strong>.
+                {" "}Your funds will be{" "}
+                <strong className="text-amber-300">locked for {plan.lockPeriod || plan.duration} days</strong>{" "}
+                and staking income will be distributed daily.
+              </>
+            ) : selectedStakePlan && selectedStakePlan.lockPeriod > 0 ? (
+              <>
+                {" "}Your funds will be <strong>locked for {selectedStakePlan.lockPeriod} days</strong> and you&apos;ll receive <strong>flexible trading ROI + {selectedStakePlan.bonusPercent}% monthly staking bonus</strong>.
               </>
             ) : (
               <> Returns are calculated based on flexible trading ROI only.</>

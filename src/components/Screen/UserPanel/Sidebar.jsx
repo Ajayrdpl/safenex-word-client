@@ -257,7 +257,16 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedUserRouters.INVESTMENT_PLANS}
                 icon="fa-solid fa-chart-line"
-                text="All Plans"
+                text="Trading Plans"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null);
+                }}
+              />
+              <NavLink
+                to={AuthenticatedUserRouters.STAKING_PLANS}
+                icon="fa-solid fa-lock"
+                text="Staking Plans"
                 onClose={() => {
                   onClose();
                   setOpenDropdown(null);
@@ -441,6 +450,15 @@ const Sidebar = ({ isOpen, onClose }) => {
                 }}
               />
               <NavLink
+                to={AuthenticatedUserRouters.STAKING_INCOME_HISTORY}
+                icon="fa-solid fa-coins"
+                text="Staking Income"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null); // close all dropdowns on link click
+                }}
+              />
+              <NavLink
                 to={AuthenticatedUserRouters.REFERRAL_INCOME_HISTORY}
                 icon="fa-solid fa-users"
                 text="Direct Referral Income"
@@ -598,6 +616,15 @@ const Sidebar = ({ isOpen, onClose }) => {
               }}
             />
             <NavLink
+              to={AuthenticatedAdminRouters.MANAGE_STAKING_PLANS}
+              icon="fa-solid fa-lock"
+              text="Manage Staking Plans"
+              onClose={() => {
+                onClose();
+                setOpenDropdown(null); // close all dropdowns on link click
+              }}
+            />
+            <NavLink
               to={AuthenticatedAdminRouters.TOTAL_TRANSACTIONS}
               icon="fa-solid fa-money-bill-transfer"
               text="Transactions"
@@ -662,6 +689,15 @@ const Sidebar = ({ isOpen, onClose }) => {
                 to={AuthenticatedAdminRouters.TRADING_INCOME_HISTORY}
                 icon="fa-solid fa-chart-line"
                 text="Trading Income"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null); // close all dropdowns on link click
+                }}
+              />
+              <NavLink
+                to={AuthenticatedAdminRouters.STAKING_INCOME_HISTORY}
+                icon="fa-solid fa-coins"
+                text="Staking Income"
                 onClose={() => {
                   onClose();
                   setOpenDropdown(null); // close all dropdowns on link click

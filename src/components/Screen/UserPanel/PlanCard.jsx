@@ -97,14 +97,25 @@ const PlanCard = ({ plan, onSelect, isAdmin = false }) => {
         <h3 className="text-lg sm:text-xl font-black text-white tracking-tight mb-2 line-clamp-2">
           {plan.title}
         </h3>
-        <div className="flex items-baseline justify-center gap-1.5 flex-wrap">
-          <span className="text-3xl sm:text-4xl font-black text-white tracking-tighter">
-            {getMoneySymbol()}{plan.min}
-          </span>
-          <span className="text-slate-400 font-bold text-xs">
-            {plan.max && plan.max !== Infinity ? `– ${getMoneySymbol()}${plan.max}` : "& Above"}
-          </span>
-        </div>
+        {type === "STAKING" ? (
+          <div className="flex flex-col items-center">
+            <span className="text-2xl sm:text-3xl font-black text-amber-300 tracking-tight">
+              Any {getMoneySymbol()}10×
+            </span>
+            <span className="text-slate-400 font-semibold text-xs mt-0.5">
+              Enter manual amount in multiples of {getMoneySymbol()}10
+            </span>
+          </div>
+        ) : (
+          <div className="flex items-baseline justify-center gap-1.5 flex-wrap">
+            <span className="text-3xl sm:text-4xl font-black text-white tracking-tighter">
+              {getMoneySymbol()}{plan.min}
+            </span>
+            <span className="text-slate-400 font-bold text-xs">
+              {plan.max && plan.max !== Infinity ? `– ${getMoneySymbol()}${plan.max}` : "& Above"}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Stats Grid */}

@@ -22,7 +22,7 @@ const InvestmentPlans = () => {
       const rawPlans = response?.data || [];
 
       const transformedPlans = rawPlans
-        .filter((plan) => plan.status !== false)
+        .filter((plan) => plan.status !== false && plan.planType !== "STAKING")
         .map((plan) => {
           const type = plan.planType || "TRADING";
           const hasMonthly = Number(plan.monthlyRoiMin) > 0;
@@ -210,9 +210,8 @@ const InvestmentPlans = () => {
   ];
 
   const tabs = [
-    { id: "ALL", label: "All Plans", icon: "fa-layer-group" },
+    { id: "ALL", label: "All Investment Plans", icon: "fa-layer-group" },
     { id: "TRADING", label: "Trading Income", icon: "fa-chart-line" },
-    { id: "STAKING", label: "Fixed Staking", icon: "fa-lock" },
   ];
 
   return (

@@ -39,7 +39,7 @@ const ManagePlans = () => {
         try {
             dispatch(setLoading(true));
             const response = await getPlanInfoAdmin();
-            const rawPlans = response?.data || [];
+            const rawPlans = (response?.data || []).filter((p) => p.planType !== "STAKING");
 
             const transformedPlans = rawPlans.map((plan) => ({
                 _id: plan._id,
@@ -325,7 +325,7 @@ const ManagePlans = () => {
                     </span>
                     <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Manage Investment Plans</h1>
                     <p className="text-slate-400 mt-1 text-xs sm:text-sm">
-                        Configure Safenex Trading Income &amp; Fixed Staking Yield Plans.
+                        Configure Safenex Trading / Investment Plans (Monthly ROI).
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
@@ -416,8 +416,7 @@ const ManagePlans = () => {
                                     onChange={handleFormChange}
                                     className="w-full p-2 rounded bg-slate-800 text-white border border-slate-700"
                                 >
-                                    <option value="TRADING">Trading Income Plan (Monthly ROI)</option>
-                                    <option value="STAKING">Fixed Staking Yield Plan</option>
+                                    <option value="TRADING">Trading / Investment Plan (Monthly ROI)</option>
                                 </select>
                             </div>
 
