@@ -2,7 +2,7 @@ import PhaseCard from "../../Global/PhaseCard";
 
 const AboutSafenexWorld = () => {
   return (
-    <section className="relative font-Wolff1 bg-black text-white py-24 sm:py-32 overflow-hidden">
+    <section className="relative font-Wolff1 bg-black text-white py-16 sm:py-24 lg:py-32 overflow-hidden">
       {/* 🧠 Data flow beams */}
       <div className="data-beams">
         <span className="beam beam-1" />
@@ -36,29 +36,30 @@ const AboutSafenexWorld = () => {
           </h2>
 
           <p className="text-white/70 leading-relaxed mb-6">
-            Safenex World is a next-generation decentralized ecosystem that merges
-            artificial intelligence with the power of blockchain technology to
-            create a new model of financial intelligence.
+            Safenex World is a next-generation USDT-based investment platform,
+            where your investment amount is traded in the global market and you
+            earn profits from that trade using Blockchain &amp; AI technology.
           </p>
 
           <p className="text-white/70 leading-relaxed mb-6">
-            Built on the Polygon network, Safenex World enables an ecosystem where
-            data-driven automation, transparency, and decentralized governance
-            work together seamlessly — empowering users to make smarter, faster,
-            and more secure digital decisions.
+            Started from Germany, Safenex World is a BEP-20 and DApp-based
+            decentralized platform fully operating on{" "}
+            <span className="text-amber-400 font-semibold">BNB Chain</span> —
+            built to deliver secure, transparent, and high-growth opportunities
+            in the crypto market.
           </p>
 
           <p className="text-white/70 leading-relaxed">
             At <span className="text-amber-400 font-semibold">Safenex World</span>,
-            intelligence isn’t just artificial — it’s decentralized, adaptive,
-            and designed for your growth.
+            it&apos;s not just a platform — it&apos;s a growth partner for your
+            financial freedom.
           </p>
 
           {/* Divider */}
           <div className="mt-10 mx-auto lg:mx-0 h-px w-24 sm:w-32 bg-gradient-to-r from-amber-400 to-blue-500" />
         </div>
 
-        {/* LEFT : ROADMAP PHASES (SECOND ON MOBILE) */}
+        {/* LEFT : PLATFORM PILLARS / HIGHLIGHTS (SECOND ON MOBILE) */}
         <div className="relative order-2 lg:order-1">
           {/* Glass background panel (desktop only) */}
           <div className="absolute inset-0 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 hidden sm:block" />
@@ -67,33 +68,33 @@ const AboutSafenexWorld = () => {
           <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10 p-4 sm:p-8">
             <div className="sm:rotate-[-6deg] sm:animate-floatSlow">
               <PhaseCard
-                phase="Phase 1"
-                title="Token Launch"
-                points={["Token Genesis & Smart Contract Deployment"]}
+                phase="Origin"
+                title="Started in Germany"
+                points={["Global vision built on decentralized trust"]}
               />
             </div>
 
             <div className="sm:translate-y-12 sm:rotate-[4deg] sm:animate-float">
               <PhaseCard
-                phase="Phase 2"
-                title="Web3 Launch"
-                points={["Ecosystem Launch & Web DApp Activation"]}
+                phase="Network"
+                title="BNB Chain (BEP-20)"
+                points={["Fast, low-fee DApp & smart contract execution"]}
               />
             </div>
 
             <div className="sm:-translate-y-4 sm:rotate-[5deg] sm:animate-float">
               <PhaseCard
-                phase="Phase 3"
-                title="Blockchain"
-                points={["Governance DAO & AI Infrastructure Upgrade"]}
+                phase="Tokenomics"
+                title="SFNX Token ($1)"
+                points={["1 Billion supply liquidity on BNB Chain"]}
               />
             </div>
 
             <div className="sm:translate-y-16 sm:rotate-[-4deg] sm:animate-floatSlow">
               <PhaseCard
-                phase="Phase 4"
-                title="Safealt Coin Gaming"
-                points={["Cross-Chain Expansion & AI Predictive Finance Tools"]}
+                phase="Ecosystem"
+                title="5 Income Streams"
+                points={["Trading ROI, Direct, 10-Level, Staking & Rewards"]}
               />
             </div>
           </div>

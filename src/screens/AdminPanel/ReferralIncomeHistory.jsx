@@ -164,12 +164,7 @@ const ReferralIncomeHistory = () => {
             icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
             path: AuthenticatedAdminRouters.REFERRAL_INCOME_HISTORY,
         },
-        {
-            title: "Total Level Income",
-            value: `$ ${Number(totalIncome?.totalLevel ?? 0).toFixed(2)}`,
-            icon: "https://img.icons8.com/3d-fluency/94/bar-chart.png",
-            path: AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY,
-        },
+        
     ];
 
     const fetchCardData = async (page = 1) => {

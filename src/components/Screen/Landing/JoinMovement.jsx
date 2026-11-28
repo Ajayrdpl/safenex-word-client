@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 const FAQCard = ({ title, desc, rotate }) => {
   return (
     <div
@@ -29,7 +31,7 @@ const FAQCard = ({ title, desc, rotate }) => {
 
 const JoinMovement = () => {
   return (
-    <section className="relative bg-black text-white py-32 overflow-hidden">
+    <section className="relative bg-black text-white py-16 sm:py-24 lg:py-32 overflow-hidden">
       {/* 🧠 Data flow beams */}
       <div className="data-beams">
         <span className="beam beam-1" />
@@ -48,10 +50,10 @@ const JoinMovement = () => {
       {/* 🌊 Signal wave */}
       <div className="signal-wave" />
 
-      <div className="max-w-7xl mx-auto px-8 grid lg:grid-cols-2 gap-24 items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid lg:grid-cols-2 gap-12 lg:gap-24 items-center">
         {/* LEFT CONTENT */}
         <div>
-          <h2 className="text-4xl font-semibold text-purple-300 mb-6">
+          <h2 className="text-3xl sm:text-4xl font-semibold text-purple-300 mb-4 sm:mb-6">
             Join the Movement
           </h2>
 
@@ -59,13 +61,14 @@ const JoinMovement = () => {
             Be part of the next digital revolution.
           </p>
 
-          <p className="text-white/60 leading-relaxed max-w-md mb-10">
+          <p className="text-white/60 leading-relaxed max-w-md mb-8 sm:mb-10">
             Whether you’re a visionary, developer, or believer in intelligent
             decentralization — Safenex World gives you the power to shape the future.
           </p>
 
           {/* CTA */}
-          <button
+          <Link
+            to="/register"
             className="
             group inline-flex items-center gap-3
             rounded-full border border-purple-400/40
@@ -73,35 +76,35 @@ const JoinMovement = () => {
             hover:bg-purple-500/10 transition
           "
           >
-            Join Community
+            Get Started Now
             <span className="group-hover:translate-x-1 transition">↗</span>
-          </button>
+          </Link>
         </div>
 
         {/* RIGHT FAQ CARDS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10">
           <FAQCard
             title="What is Safenex World?"
-            desc="Safenex World is a decentralized ecosystem that combines Artificial Intelligence with blockchain automation to create an intelligent financial infrastructure."
-            rotate="-rotate-6"
+            desc="Safenex World is a USDT-based decentralized investment platform started from Germany, combining Blockchain and AI technology for global market trading."
+            rotate="sm:-rotate-6"
           />
 
           <FAQCard
-            title="What is the POL token?"
-            desc="POL is the native utility token of Safenex World, enabling governance, ecosystem transactions, and community participation."
-            rotate="rotate-3"
+            title="What is the SFNX token?"
+            desc="SFNX (Safepal Token) is Safenex World's BEP-20 token on BNB Chain with a 1 Billion supply liquidity and $1 token valuation."
+            rotate="sm:rotate-3"
           />
 
           <FAQCard
-            title="Why is AI integration important?"
-            desc="AI enhances blockchain by automating logic, predicting network behavior, and optimizing processes — making decentralized systems more efficient and adaptive."
-            rotate="rotate-2"
+            title="How can I earn on Safenex?"
+            desc="Earn through 5 streams: Monthly Trading Income (5%–13%), 10% Direct Referral, 10-Level Income, Fixed Staking Yield, and Achievement Rewards."
+            rotate="sm:rotate-2"
           />
 
           <FAQCard
             title="Which blockchain does Safenex World run on?"
-            desc="Safenex World is built on the Polygon blockchain, ensuring scalability, security, and cost efficiency."
-            rotate="-rotate-4"
+            desc="Safenex World is a BEP-20 and DApp-based decentralized platform fully operating on BNB Chain."
+            rotate="sm:-rotate-4"
           />
         </div>
       </div>

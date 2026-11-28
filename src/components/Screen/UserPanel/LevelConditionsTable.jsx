@@ -55,8 +55,8 @@ const LevelConditionsTable = ({ directCount }) => {
                 <div>
                     <h4 className="text-lg font-bold text-white mb-1">Criteria</h4>
                     <ul className="list-disc list-inside text-slate-300 text-sm space-y-1">
-                        <li>Self Investment: <span className="text-blue-400 font-bold">$100 Min</span></li>
-                        <li>Referral Investment: <span className="text-purple-400 font-bold">$100 Min</span></li>
+                        <li>Self Investment: <span className="text-blue-400 font-bold">$10 Min</span></li>
+                        <li>Referral Investment: <span className="text-purple-400 font-bold">$10 Min</span></li>
                     </ul>
                     {showStatus && (
                         <p className="mt-2 text-xs text-slate-400">

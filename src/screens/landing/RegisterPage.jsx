@@ -180,26 +180,26 @@ const RegisterPage = () => {
         show={showWalletModal}
       />
       <div
-        className="bg-rich-black text-ecru pt-24 min-h-screen flex items-center justify-center p-4 main-bg-image"
+        className="bg-rich-black text-ecru pt-20 sm:pt-24 pb-8 min-h-screen flex items-center justify-center p-4 main-bg-image"
         style={{ "--bg-image-url": `url(/bg.webp)` }}
       >
-        <div className="w-full max-w-2xl hero-glass rounded-2xl p-8 shadow-2xl">
+        <div className="w-full max-w-2xl hero-glass rounded-2xl p-5 sm:p-8 shadow-2xl">
           {/* Header */}
-          <div className="text-center mb-8">
-            <div className="flex justify-center mb-6">
-              <div className="flex items-center justify-center px-5 py-2.5 rounded-2xl bg-white/[0.05] backdrop-blur-md border border-amber-400/25 shadow-[0_0_20px_rgba(255,184,0,0.12)]">
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="flex justify-center mb-4 sm:mb-6">
+              <div className="flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl bg-white/[0.05] backdrop-blur-md border border-amber-400/25 shadow-[0_0_20px_rgba(255,184,0,0.12)]">
                 <img
                   src={MainContent.fullLogo}
-                  className="h-16 w-auto max-w-[240px] object-contain cursor-pointer z-10 drop-shadow"
+                  className="h-12 sm:h-16 w-auto max-w-[180px] sm:max-w-[240px] object-contain cursor-pointer z-10 drop-shadow"
                   alt={`${MainContent.appName} Logo`}
                 />
               </div>
             </div>
 
-            <h1 className="text-3xl font-bold text-ecru mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-ecru mb-2">
               Create Your Account
             </h1>
-            <p className="text-beaver">
+            <p className="text-beaver text-sm sm:text-base">
               Join the {MainContent.appName} community and start your investment journey
             </p>
           </div>
@@ -245,18 +245,18 @@ const RegisterPage = () => {
                 <Wallet className="w-4 h-4" />
                 Your Wallet Address
               </label>
-              <div className="relative">
+              <div className="flex flex-col sm:flex-row gap-2 sm:relative">
                 <input
                   type="text"
                   placeholder="Connect your wallet to fill this"
                   readOnly
-                  className="w-full input-field bg-space-cadet/80 cursor-not-allowed text-beaver pr-32"
+                  className="w-full input-field bg-space-cadet/80 cursor-not-allowed text-beaver text-xs sm:text-sm sm:pr-36"
                   value={formData.walletAddress}
                 />
                 <button
                   type="button"
                   onClick={() => setShowWalletModal(true)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-green-400 rounded-lg py-2 px-4 text-sm"
+                  className="w-full sm:w-auto sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2 bg-green-400 text-slate-950 font-semibold rounded-lg py-2.5 sm:py-2 px-4 text-sm cursor-pointer"
                 >
                   Connect Wallet
                 </button>

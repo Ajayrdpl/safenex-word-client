@@ -28,8 +28,8 @@ const WalletOptionModal = ({ show, hide, connectWallet }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center">
-      <div className="relative w-full max-w-lg mx-4 bg-[#020617] rounded-2xl shadow-2xl p-6 border border-green-500/20">
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-4">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#020617] rounded-2xl shadow-2xl p-4 sm:p-6 border border-green-500/20">
 
         {/* Close */}
         <button
@@ -57,7 +57,7 @@ const WalletOptionModal = ({ show, hide, connectWallet }) => {
         </h2>
 
         {/* ✅ GRID 2 */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           {walletOptions.map((option) => (
             <button
               key={option.key}

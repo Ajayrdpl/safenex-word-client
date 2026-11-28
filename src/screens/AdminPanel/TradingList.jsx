@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { getAllTradingList, getIncomeTotalForAdmin } from "../../api/admin.api";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
@@ -13,90 +14,127 @@ const TradingList = () => {
   const [totalIncome, setTotalIncome] = useState({});
   const dispatch = useDispatch();
   const location = useLocation();
-  const data = location?.state;
+  const [filterMode, setFilterMode] = useState(
+    location?.state === "today" ? "today" : "all"
+  );
+
   const fetchAllTradingList = async () => {
     try {
       dispatch(setLoading(true));
       const response = await getAllTradingList();
       if (response?.success) {
-        setAllTradingList(response?.data?.history);
+        setAllTradingList(response?.data?.history || []);
       } else {
         setAllTradingList([]);
         toast.error(response?.message || "Something went wrong");
       }
     } catch (err) {
       console.log(err);
+      toast.error("Failed to fetch trading income list");
     } finally {
       dispatch(setLoading(false));
     }
   };
+
+  const fetchCardData = async () => {
+    try {
+      const response = await getIncomeTotalForAdmin();
+      if (response?.success) {
+        setTotalIncome(response || {});
+      } else {
+        setTotalIncome({});
+      }
+    } catch (err) {
+      toast.error("Failed to fetch income summary");
+    }
+  };
+
   useEffect(() => {
     fetchAllTradingList();
+    fetchCardData();
   }, []);
 
   const filteredIncomeHistory =
-    data === "today"
+    filterMode === "today"
       ? allTradingList.filter((item) => isToday(new Date(item.createdAt)))
       : allTradingList;
+
+  const todayTradingSum = allTradingList
+    .filter((item) => isToday(new Date(item.createdAt)))
+    .reduce((sum, item) => sum + Number(item?.income ?? 0), 0);
 
   const columns = [
     {
       header: "S/N",
       accessor: "_id",
       cell: (row, rowIndex) => (
-        <span className="font-medium text-white">{rowIndex + 1}</span>
+        <span className="font-medium text-slate-300">{rowIndex + 1}</span>
       ),
     },
     {
-      header: "User ID",
+      header: "User",
       accessor: "user.username",
       cell: (row) => (
-        <span className="font-medium text-white">{row?.user?.username}</span>
+        <div className="flex flex-col">
+          <span className="font-semibold text-white">
+            {row?.user?.username || "N/A"}
+          </span>
+          <span className="text-[10px] text-slate-400 font-mono">
+            {row?.user?.id || row?.id || ""}
+          </span>
+        </div>
       ),
       searchValue: (row) => row?.user?.username,
     },
     {
-      header: "Package",
-      accessor: "package.title",
+      header: "Slab / Plan",
+      accessor: "level",
       cell: (row) => (
-        <span className="font-medium text-white">
-          {row?.package?.title || "N/A"}
+        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 text-nowrap">
+          {row?.level || row?.package?.title || "Trading Slab"}
         </span>
       ),
-      searchValue: (row) => row?.package?.title,
+      searchValue: (row) => row?.level || row?.package?.title,
     },
     {
-      header: "Amount",
+      header: "Investment",
       accessor: "amount",
       cell: (row) => (
-        <span className="font-medium text-white text-nowrap">
-          $ {row?.amount}
+        <span className="font-semibold text-white text-nowrap">
+          $ {Number(row?.amount ?? 0).toFixed(2)}
         </span>
       ),
     },
     {
-      header: "Income",
+      header: "ROI (%)",
+      accessor: "percentage",
+      cell: (row) => {
+        const daily = Number(row?.percentage ?? 0);
+        const monthly = (daily * 30).toFixed(2);
+        return (
+          <div className="text-nowrap">
+            <span className="font-bold text-emerald-400">{daily.toFixed(2)}%</span>
+            <span className="block text-[10px] text-slate-400">{monthly}% / mo</span>
+          </div>
+        );
+      },
+    },
+    {
+      header: "Trading Income",
       accessor: "income",
       cell: (row) => (
-        <span className="font-medium text-green-400">
-          $ {row?.income.toFixed(2)}
+        <span className="font-bold text-emerald-400 text-nowrap">
+          $ {Number(row?.income ?? 0).toFixed(2)}
         </span>
       ),
     },
     {
-      header: "Percentage",
-      accessor: "percentage",
+      header: "Cycle",
+      accessor: "days",
       cell: (row) => (
-        <span className="font-medium text-white">
-          {row?.percentage.toFixed(2)}%
+        <span className="text-xs font-medium text-slate-200 text-nowrap">
+          {row?.days ? `Day ${row.days}` : row?.rewardPaid || "-"}
         </span>
-      ),
-    },
-    {
-      header: "Reward Paid",
-      accessor: "rewardPaid",
-      cell: (row) => (
-        <span className="font-medium text-white">{row?.rewardPaid}</span>
       ),
     },
     {
@@ -104,11 +142,13 @@ const TradingList = () => {
       accessor: "status",
       cell: (row) => (
         <span
-          className={`font-medium ${
-            row?.status === "Completed" ? "text-green-500" : "text-yellow-400"
+          className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+            row?.status === "Completed"
+              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+              : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
           }`}
         >
-          {row?.status}
+          {row?.status || "Completed"}
         </span>
       ),
       searchValue: (row) => row?.status,
@@ -117,91 +157,91 @@ const TradingList = () => {
       header: "Created At",
       accessor: "createdAt",
       cell: (row) => (
-        <span className="text-slate-300">
+        <span className="text-xs text-slate-300 text-nowrap">
           {new Date(row?.createdAt).toLocaleString()}
         </span>
       ),
-      searchValue: (row) => {
-        return new Date(row?.createdAt)?.toLocaleDateString();
-      },
+      searchValue: (row) => new Date(row?.createdAt)?.toLocaleDateString(),
     },
   ];
 
   const cardData = [
     {
-      title: "Total Income",
-      value: `$ ${Number(totalIncome?.totalIncome ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/stack-of-coins.png",
-      path: AuthenticatedAdminRouters.INCOME_HISTORY,
-    },
-    {
-      title: "Total Referral Income",
-      value: `$ ${Number(totalIncome?.totalReferral ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
-      path: AuthenticatedAdminRouters.REFERRAL_INCOME_HISTORY,
-    },
-    {
-      title: "Total Level Income",
-      value: `$ ${Number(totalIncome?.totalLevel ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/bar-chart.png",
-      path: AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY,
-    },
-    {
-      title: "Total Matching Income",
-      value: `$ ${Number(totalIncome?.totalMatching ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/handshake.png",
-      path: AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY,
-    },
-    {
-      title: "Total Trading",
+      title: "Total Trading Income",
       value: `$ ${Number(totalIncome?.totalTrading ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
       path: AuthenticatedAdminRouters.TRADING_LIST,
     },
+    {
+      title: "Today's Trading Income",
+      value: `$ ${todayTradingSum.toFixed(2)}`,
+      icon: "https://img.icons8.com/3d-fluency/94/sales-performance.png",
+    },
+
   ];
 
-  const fetchCardData = async (page = 1) => {
-    try {
-      dispatch(setLoading(true));
-      const response = await getIncomeTotalForAdmin();
-      if (response?.success) {
-        setTotalIncome(response || {});
-      } else {
-        toast.error(response?.message || "Something went wrong");
-        setTotalIncome({});
-      }
-    } catch (err) {
-      toast.error("Failed to fetch income history");
-    } finally {
-      dispatch(setLoading(false));
-    }
-  };
-
-  useEffect(() => {
-    fetchCardData();
-  }, []);
-
   return (
-    <div className="space-y-5 mt-5">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="space-y-6 pt-2 pb-8 px-1 sm:px-2">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 bg-slate-900/50 border border-white/10 rounded-3xl p-5 sm:p-6 backdrop-blur-xl">
+        <div>
+          <span className="inline-block px-3 py-1 mb-2 bg-amber-500/10 text-amber-400 rounded-full text-[10px] font-black uppercase tracking-widest border border-amber-500/20">
+            Admin Distribution Ledger
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            TRADING INCOME <span className="text-amber-400">HISTORY</span>
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            Monitor daily slab-based Trading Income payouts across all users.
+          </p>
+        </div>
+
+        <div className="bg-slate-950/70 p-1 rounded-2xl border border-white/10 flex self-start sm:self-auto shrink-0">
+          <button
+            onClick={() => setFilterMode("all")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              filterMode === "all"
+                ? "bg-amber-500 text-slate-950 shadow-lg"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            All
+          </button>
+          <button
+            onClick={() => setFilterMode("today")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              filterMode === "today"
+                ? "bg-amber-500 text-slate-950 shadow-lg"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            Today
+          </button>
+        </div>
+      </div>
+
+      {/* Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {cardData.map((item) => (
           <StatCard
             key={item.title}
             title={item.title}
             value={item.value}
             iconImage={item.icon}
-            change={item.change}
-            changeType={item.changeType}
             path={item.path}
           />
         ))}
       </div>
-      <DataTable
-        title="Trading Profit Income List"
-        columns={columns}
-        data={filteredIncomeHistory}
-        pageSize={10}
-      />
+
+      {/* DataTable */}
+      <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-white/10 overflow-hidden shadow-2xl p-2 sm:p-4">
+        <DataTable
+          title="Trading Profit Income List"
+          columns={columns}
+          data={filteredIncomeHistory}
+          pageSize={10}
+        />
+      </div>
     </div>
   );
 };

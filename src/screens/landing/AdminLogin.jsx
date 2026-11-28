@@ -74,30 +74,30 @@ const AdminLogin = () => {
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-lime-500/10 blur-3xl rounded-full animate-pulse delay-1000"></div>
       </div>
 
-      <div className="relative z-10 w-full max-w-6xl flex items-center justify-between gap-14 px-6">
+      <div className="relative z-10 w-full max-w-6xl flex items-center justify-between gap-14 px-4 sm:px-6 py-8">
         {/* Left Login Card */}
         <div className="w-full max-w-md mx-auto">
-          <div className="bg-slate-900/70 backdrop-blur-2xl border border-amber-500/20 rounded-3xl p-10 shadow-[0_0_60px_rgba(255,184,0,0.12)]">
+          <div className="bg-slate-900/70 backdrop-blur-2xl border border-amber-500/20 rounded-3xl p-6 sm:p-10 shadow-[0_0_60px_rgba(255,184,0,0.12)]">
             {/* Logo */}
             <div className="flex justify-center mb-6">
               <div className="flex items-center justify-center px-4 py-2 rounded-2xl bg-white/[0.05] backdrop-blur-md border border-amber-400/25 shadow-[0_0_20px_rgba(255,184,0,0.12)]">
                 <img
                   src={MainContent.fullLogo}
                   alt={`${MainContent.appName} Logo`}
-                  className="h-14 w-auto max-w-[210px] object-contain cursor-pointer hover:scale-105 transition drop-shadow"
+                  className="h-12 sm:h-14 w-auto max-w-[180px] sm:max-w-[210px] object-contain cursor-pointer hover:scale-105 transition drop-shadow"
                   onClick={() => navigate(LandingRouters.DASHBOARD)}
                 />
               </div>
             </div>
 
             {/* Header */}
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/10 border border-amber-400/30 text-sm text-amber-300 mb-4">
+            <div className="text-center mb-6 sm:mb-8">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/10 border border-amber-400/30 text-xs sm:text-sm text-amber-300 mb-4">
                 <Shield size={16} />
                 Secure Admin Access
               </div>
 
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-amber-300 via-yellow-400 to-blue-400 bg-clip-text text-transparent">
+              <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-amber-300 via-yellow-400 to-blue-400 bg-clip-text text-transparent">
                 Admin Portal
               </h1>
               <p className="text-gray-400 text-sm mt-2">

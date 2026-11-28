@@ -10,28 +10,28 @@ const Header1 = () => {
   return (
     <>
       {/* ================= Mobile Header ================= */}
-      <header className="lg:hidden fixed top-0 inset-x-0 z-50 h-20 px-4 flex items-center justify-between bg-black/90 backdrop-blur-lg border-b border-gray-800">
+      <header className="lg:hidden fixed top-0 inset-x-0 z-50 h-16 sm:h-20 px-3 sm:px-4 flex items-center justify-between gap-2 bg-black/90 backdrop-blur-lg border-b border-gray-800">
         {/* Logo */}
         <div
-          className="flex items-center cursor-pointer group"
+          className="flex items-center cursor-pointer group shrink-0"
           onClick={() => navigate(LandingRouters.DASHBOARD)}
           aria-label="Go to dashboard"
         >
-          <div className="flex items-center justify-center px-2.5 py-1 rounded-xl bg-white/[0.04] backdrop-blur-md border border-white/10 group-hover:border-amber-400/40 transition-all duration-300">
+          <div className="flex items-center justify-center px-2 py-1 rounded-xl bg-white/[0.04] backdrop-blur-md border border-white/10 group-hover:border-amber-400/40 transition-all duration-300">
             <img
               src={MainContent.fullLogo}
               alt={`${MainContent.appName} Logo`}
-              className="h-10 md:h-12 w-auto max-w-[190px] object-contain drop-shadow"
+              className="h-8 sm:h-10 w-auto max-w-[125px] sm:max-w-[170px] object-contain drop-shadow"
             />
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
   onClick={() => navigate(LandingRouters.USER_REGISTER)}
   className="
-    group relative flex items-center gap-2 px-6 h-10 rounded-xl font-semibold
+    group relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 h-9 sm:h-10 rounded-xl text-xs sm:text-sm font-semibold
     border border-blue-400/50
     bg-blue-400/5
     text-blue-300
@@ -43,7 +43,7 @@ const Header1 = () => {
     focus:outline-none focus:ring-2 focus:ring-blue-400/40
   "
 >
-  <UserPlus className="w-4 h-4 text-blue-400 group-hover:scale-110 transition" />
+  <UserPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-400 group-hover:scale-110 transition" />
   <span
     className="
       bg-gradient-to-r from-blue-300 via-blue-400 to-sky-400
@@ -58,7 +58,7 @@ const Header1 = () => {
 <button
   onClick={() => navigate(LandingRouters.USER_LOGIN)}
   className="
-    group relative flex items-center gap-2 px-6 h-10 rounded-xl font-semibold
+    group relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 h-9 sm:h-10 rounded-xl text-xs sm:text-sm font-semibold
     text-white
     bg-gradient-to-r from-blue-400 via-sky-400 to-blue-500
     border border-blue-400/60
@@ -69,7 +69,7 @@ const Header1 = () => {
     focus:outline-none focus:ring-2 focus:ring-blue-400/40
   "
 >
-  <LogIn className="w-4 h-4 group-hover:scale-110 transition" />
+  <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:scale-110 transition" />
   Login
 </button>
 

@@ -1,6 +1,6 @@
 const WhyAIBlockchain = () => {
   return (
-    <section className="relative bg-black text-white py-28 overflow-hidden">
+    <section className="relative bg-black text-white py-16 sm:py-24 lg:py-28 overflow-hidden">
       {/* 🌌 Floating background orbs */}
       <div className="page-orbs">
         <span className="orb orb-1" />
@@ -21,11 +21,11 @@ const WhyAIBlockchain = () => {
       {/* 🌫️ Moving background haze */}
       <div className="absolute inset-0 bg-motion z-0 pointer-events-none" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-20 items-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
         {/* ================= LEFT VISUAL ================= */}
         <div
           className="
-            relative w-[320px] h-[420px]
+            relative mx-auto w-full max-w-[320px] h-[360px] sm:h-[420px]
             rounded-2xl
             border border-white/10
             bg-black/80

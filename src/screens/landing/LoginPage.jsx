@@ -87,20 +87,20 @@ const LoginPage = () => {
         show={showWalletModal}
       />
       <div
-        className="bg-rich-black rounded-md text-ecru pt-24 min-h-screen flex items-center justify-center p-4 main-bg-image"
+        className="bg-rich-black rounded-md text-ecru pt-20 sm:pt-24 pb-8 min-h-screen flex items-center justify-center p-4 main-bg-image"
         style={{ "--bg-image-url": `url(/bg.webp)` }}
       >
-        <div className="w-full max-w-md hero-glass rounded-2xl p-8 shadow-2xl text-center space-y-6">
+        <div className="w-full max-w-md hero-glass rounded-2xl p-6 sm:p-8 shadow-2xl text-center space-y-5 sm:space-y-6">
           {/* Logo */}
-          <div className="flex justify-center mb-6">
+          <div className="flex justify-center mb-4 sm:mb-6">
             <div className="flex items-center justify-center px-4 py-2 rounded-2xl bg-white/[0.05] backdrop-blur-md border border-amber-400/25 shadow-[0_0_20px_rgba(255,184,0,0.12)]">
-              <img src={MainContent.fullLogo} alt={`${MainContent.appName} Logo`} className="h-14 w-auto max-w-[210px] object-contain drop-shadow" />
+              <img src={MainContent.fullLogo} alt={`${MainContent.appName} Logo`} className="h-12 sm:h-14 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow" />
             </div>
           </div>
 
           {/* Title */}
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold text-ecru">Welcome Back</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-ecru">Welcome Back</h1>
             <p className="text-beaver text-sm">
               Connect your wallet to access your {MainContent.appName} account
             </p>

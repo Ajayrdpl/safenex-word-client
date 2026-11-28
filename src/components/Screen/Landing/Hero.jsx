@@ -65,31 +65,42 @@ const Hero = () => {
       </div>
 
       {/* ───────── HERO CONTENT (CENTERED) ───────── */}
-      <div className="relative z-10 grid min-h-screen place-items-center px-6 text-center">
-        <div className="max-w-4xl -translate-y-6" style={{ animation: "heroReveal 1.2s ease-out forwards" }}>
-          <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-amber-300 via-yellow-400 to-blue-400 bg-clip-text text-transparent drop-shadow-[0_0_40px_rgba(245,158,11,0.5)]">
+      <div className="relative z-10 grid min-h-screen place-items-center px-4 sm:px-6 py-16 sm:py-0 text-center">
+        <div className="max-w-4xl w-full sm:-translate-y-6" style={{ animation: "heroReveal 1.2s ease-out forwards" }}>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-amber-300 via-yellow-400 to-blue-400 bg-clip-text text-transparent drop-shadow-[0_0_40px_rgba(245,158,11,0.5)]">
            Safenex World
           </h1>
 
-          <p className="mt-6 text-3xl md:text-4xl leading-tight">
-            Artificial Intelligence Redefined <br />
-            <span className="text-white/80">Blockchain Precision</span>
+          <p className="mt-4 inline-flex items-center justify-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 sm:px-4 py-1.5 text-[11px] sm:text-sm font-semibold tracking-wider text-amber-300 uppercase">
+            USDT Based Investment Plan • Invest • Earn • Grow
           </p>
 
-          <p className="mt-6 text-base md:text-lg text-white/60 max-w-2xl mx-auto">
-            Safenex World fuses AI insight with blockchain trust.
-            Smart. Transparent. Limitless.
+          <p className="mt-6 text-2xl sm:text-3xl md:text-4xl leading-tight">
+            Next-Generation <br />
+            <span className="text-white/80">BNB Chain Investment Platform</span>
           </p>
 
-          <div className="mt-10 flex justify-center gap-4">
+          <p className="mt-5 text-sm sm:text-base md:text-lg text-white/60 max-w-2xl mx-auto">
+            Safenex World connects you with Blockchain &amp; AI technology on BNB Chain (BEP-20) —
+            where your USDT investment is traded in the global market for secure, transparent growth.
+          </p>
+
+          <div className="mt-7 flex flex-wrap justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-white/80">
+            <span className="rounded-full border border-white/15 bg-white/5 px-3 sm:px-4 py-1.5">Secure Investment</span>
+            <span className="rounded-full border border-white/15 bg-white/5 px-3 sm:px-4 py-1.5">Attractive Returns</span>
+            <span className="rounded-full border border-white/15 bg-white/5 px-3 sm:px-4 py-1.5">Instant Transactions</span>
+            <span className="rounded-full border border-white/15 bg-white/5 px-3 sm:px-4 py-1.5">Trusted Platform</span>
+          </div>
+
+          <div className="mt-9 flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
             <Link
               to={"/register"}
-              className="rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-slate-950 font-bold px-8 py-3 shadow-[0_0_30px_rgba(245,158,11,0.6)] hover:scale-105 transition-all duration-300">
+              className="w-full sm:w-auto rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-slate-950 font-bold px-8 py-3 shadow-[0_0_30px_rgba(245,158,11,0.6)] hover:scale-105 transition-all duration-300">
               Sign Up
             </Link>
             <Link
              to={"/login"}
-              className="rounded-full border border-white/30 px-8 py-3 hover:bg-white/10 transition-all duration-300">
+              className="w-full sm:w-auto rounded-full border border-white/30 px-8 py-3 hover:bg-white/10 transition-all duration-300">
               Login
             </Link>
           </div>
@@ -97,7 +108,7 @@ const Hero = () => {
       </div>
 
       {/* ───────── ANIMATIONS ───────── */}
-      <style jsx>{`
+      <style>{`
         @keyframes orbit { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
         @keyframes orbitReverse { from { transform: translate(-50%, -50%) rotate(360deg); } to { transform: translate(-50%, -50%) rotate(0deg); } }
         @keyframes floatWave { 50% { transform: translate(-12px, -24px); } }

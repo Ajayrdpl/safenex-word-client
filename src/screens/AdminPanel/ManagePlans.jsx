@@ -22,14 +22,16 @@ const ManagePlans = () => {
     const [viewType, setViewType] = useState("grid"); // 'grid' or 'table'
 
     const [formData, setFormData] = useState({
-        planType: "BASIC",
+        planType: "TRADING",
         title: "",
         duration: 30,
         minAmount: "",
         maxAmount: "",
+        monthlyRoiMin: "",
+        monthlyRoiMax: "",
         dailyRoi: "",
-        isStaked: false,  // New: Stake status
-        lockPeriod: 60,    // New: Default to 60 days
+        isStaked: false,
+        lockPeriod: 180,
         status: true,
     });
 
@@ -47,19 +49,24 @@ const ManagePlans = () => {
                 min: plan.minAmount,
                 max: plan.maxAmount,
                 duration: plan.duration,
+                monthlyRoiMin: plan.monthlyRoiMin || 0,
+                monthlyRoiMax: plan.monthlyRoiMax || 0,
                 dailyRoi: plan.dailyRoi,
                 totalRoi: plan.totalRoi,
-                isStaked: plan.isStaked || false,  // New
-                lockPeriod: plan.lockPeriod || 0,  // New
+                isStaked: plan.isStaked || false,
+                lockPeriod: plan.lockPeriod || 0,
                 status: plan.status,
-                recommended: plan.planType === "ECONOMIC",
+                recommended: plan.planType === "TRADING" || plan.planType === "ECONOMIC",
                 features: [
+                    plan.monthlyRoiMin
+                        ? `${plan.monthlyRoiMin}%${plan.monthlyRoiMax ? ` – ${plan.monthlyRoiMax}%` : ""} Monthly ROI`
+                        : `${plan.dailyRoi}% Daily ROI`,
                     `${plan.dailyRoi}% Daily ROI`,
                     `${plan.duration} Days Duration`,
                     `Total Return: ${plan.totalRoi}%`,
-                    `Investment: ${getMoneySymbol()}${plan.minAmount} - ${plan.maxAmount || "Above"}`,
+                    `Investment: ${getMoneySymbol()}${plan.minAmount} - ${plan.maxAmount ? `${getMoneySymbol()}${plan.maxAmount}` : "Above"}`,
                     `Type: ${plan.planType}`,
-                    plan.isStaked ? `🔒 Locked for ${plan.lockPeriod} days` : `✅ Flexible`,  // New
+                    plan.isStaked ? `🔒 Locked for ${plan.lockPeriod} days` : `✅ Flexible`,
                 ],
             }));
 
@@ -86,9 +93,11 @@ const ManagePlans = () => {
             duration: plan.duration,
             minAmount: plan.min,
             maxAmount: plan.max || "",
+            monthlyRoiMin: plan.monthlyRoiMin || "",
+            monthlyRoiMax: plan.monthlyRoiMax || "",
             dailyRoi: plan.dailyRoi,
-            isStaked: plan.isStaked || false,  // New
-            lockPeriod: plan.lockPeriod || 0,  // New
+            isStaked: plan.isStaked || false,
+            lockPeriod: plan.lockPeriod || 180,
             status: plan.status,
         });
     };
@@ -98,14 +107,16 @@ const ManagePlans = () => {
         setIsModalOpen(true);
         setIsCreateMode(true);
         setFormData({
-            planType: "BASIC",
+            planType: "TRADING",
             title: "",
             duration: 30,
             minAmount: "",
             maxAmount: "",
+            monthlyRoiMin: "",
+            monthlyRoiMax: "",
             dailyRoi: "",
-            isStaked: false,  // New
-            lockPeriod: 60,    // New: Default to 60 days
+            isStaked: false,
+            lockPeriod: 180,
             status: true,
         });
     };
@@ -117,26 +128,65 @@ const ManagePlans = () => {
 
     const handleFormChange = (e) => {
         const { name, value, type, checked } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]: type === "checkbox" ? checked : value,
-        }));
+        setFormData((prev) => {
+            const next = {
+                ...prev,
+                [name]: type === "checkbox" ? checked : value,
+            };
+
+            if (name === "planType") {
+                if (value === "STAKING") {
+                    next.isStaked = true;
+                    next.lockPeriod = prev.lockPeriod || 180;
+                    next.duration = prev.lockPeriod || 180;
+                } else if (value === "TRADING") {
+                    next.isStaked = false;
+                    next.duration = 30;
+                }
+            }
+
+            if (name === "lockPeriod" && next.isStaked) {
+                next.duration = Number(value);
+            }
+
+            if (name === "monthlyRoiMin" && value !== "") {
+                const daily = (parseFloat(value) / 30).toFixed(2);
+                if (!Number.isNaN(parseFloat(daily))) {
+                    next.dailyRoi = daily;
+                }
+            }
+
+            return next;
+        });
     };
 
     const handleFormSubmit = async (e) => {
         e.preventDefault();
 
-        if (!formData.title || !formData.minAmount || formData.dailyRoi === "") {
+        if (!formData.title || formData.minAmount === "" || (formData.dailyRoi === "" && formData.monthlyRoiMin === "")) {
             toast.error("Please fill all required fields");
             return;
         }
 
+        const resolvedMonthlyMin = formData.monthlyRoiMin !== "" ? Number(parseFloat(formData.monthlyRoiMin).toFixed(2)) : 0;
+        const resolvedMonthlyMax = formData.monthlyRoiMax !== "" ? Number(parseFloat(formData.monthlyRoiMax).toFixed(2)) : resolvedMonthlyMin;
+        const resolvedDaily =
+            formData.dailyRoi !== ""
+                ? Number(parseFloat(formData.dailyRoi).toFixed(2))
+                : Number((resolvedMonthlyMin / 30).toFixed(2));
+
+        const isStakingPlan = formData.planType === "STAKING";
         const payload = {
-            ...formData,
+            planType: formData.planType,
+            title: formData.title,
             minAmount: parseFloat(formData.minAmount),
-            maxAmount: formData.maxAmount ? parseFloat(formData.maxAmount) : null,
-            duration: parseInt(formData.duration),
-            dailyRoi: parseFloat(formData.dailyRoi),
+            maxAmount: formData.maxAmount ? parseFloat(formData.maxAmount) : 0,
+            duration: parseInt(formData.duration, 10),
+            monthlyRoiMin: resolvedMonthlyMin,
+            monthlyRoiMax: resolvedMonthlyMax,
+            dailyRoi: resolvedDaily,
+            lockPeriod: isStakingPlan ? parseInt(formData.lockPeriod, 10) : 0,
+            status: Boolean(formData.status),
         };
 
         try {
@@ -267,34 +317,37 @@ const ManagePlans = () => {
     ];
 
     return (
-        <div className="space-y-8 pt-4">
-            <div className="flex justify-between items-center">
+        <div className="space-y-6 sm:space-y-8 pt-2 sm:pt-4 pb-8 px-1 sm:px-2">
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-slate-900/50 border border-white/10 rounded-3xl p-5 sm:p-6 backdrop-blur-xl">
                 <div>
-                    <h1 className="text-3xl font-bold text-white">Manage Investment Plans</h1>
-                    <p className="text-slate-400 mt-1">
-                        Configure Basic, Economic, and Diamond Growth Plans.
+                    <span className="inline-block px-3 py-1 mb-2 bg-blue-500/10 text-blue-400 rounded-full text-[10px] font-black uppercase tracking-widest border border-blue-500/20">
+                        Admin Plan Manager
+                    </span>
+                    <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Manage Investment Plans</h1>
+                    <p className="text-slate-400 mt-1 text-xs sm:text-sm">
+                        Configure Safenex Trading Income &amp; Fixed Staking Yield Plans.
                     </p>
                 </div>
-                <div className="flex items-center gap-4">
-                    <div className="bg-slate-800 p-1 rounded-lg border border-slate-700 flex">
+                <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                    <div className="bg-slate-950/70 p-1 rounded-xl border border-white/10 flex">
                         <button
                             onClick={() => setViewType("grid")}
-                            className={`px-4 py-2 rounded-md transition-all flex items-center gap-2 ${viewType === "grid" ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20" : "text-slate-400 hover:text-white"}`}
+                            className={`px-3 sm:px-4 py-2 rounded-lg transition-all flex items-center gap-2 cursor-pointer ${viewType === "grid" ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20" : "text-slate-400 hover:text-white"}`}
                         >
-                            <i className="fa-solid fa-grip"></i>
-                            <span className="text-sm font-medium">Cards</span>
+                            <i className="fa-solid fa-grip text-xs"></i>
+                            <span className="text-xs sm:text-sm font-medium">Cards</span>
                         </button>
                         <button
                             onClick={() => setViewType("table")}
-                            className={`px-4 py-2 rounded-md transition-all flex items-center gap-2 ${viewType === "table" ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20" : "text-slate-400 hover:text-white"}`}
+                            className={`px-3 sm:px-4 py-2 rounded-lg transition-all flex items-center gap-2 cursor-pointer ${viewType === "table" ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20" : "text-slate-400 hover:text-white"}`}
                         >
-                            <i className="fa-solid fa-table-list"></i>
-                            <span className="text-sm font-medium">Table</span>
+                            <i className="fa-solid fa-table-list text-xs"></i>
+                            <span className="text-xs sm:text-sm font-medium">Table</span>
                         </button>
                     </div>
                     <button
                         onClick={handleCreateNew}
-                        className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-lg font-semibold transition-all shadow-lg shadow-blue-600/20 flex items-center gap-2 active:scale-95"
+                        className="flex-1 sm:flex-none justify-center bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg shadow-blue-600/25 flex items-center gap-2 active:scale-95 cursor-pointer"
                     >
                         <i className="fa-solid fa-plus"></i>
                         New Plan
@@ -303,7 +356,7 @@ const ManagePlans = () => {
             </div>
 
             {viewType === "grid" ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
                     {plans.map((plan) => (
                         <div key={plan._id} className="relative group">
                             <PlanCard
@@ -311,27 +364,27 @@ const ManagePlans = () => {
                                 onSelect={() => handleSelectPlan(plan)}
                                 isAdmin={true}
                             />
-                            <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="absolute top-4 right-4 flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-10">
                                 <button
                                     onClick={() => handleSelectPlan(plan)}
-                                    className="bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-lg transition-colors shadow-lg"
+                                    className="bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-lg transition-colors shadow-lg cursor-pointer"
                                     title="Edit Plan"
                                 >
-                                    <i className="fa-solid fa-pen"></i>
+                                    <i className="fa-solid fa-pen text-xs"></i>
                                 </button>
                                 <button
                                     onClick={() => handleDeletePlan(plan._id)}
-                                    className="bg-red-600 hover:bg-red-500 text-white p-2 rounded-lg transition-colors shadow-lg"
+                                    className="bg-red-600 hover:bg-red-500 text-white p-2 rounded-lg transition-colors shadow-lg cursor-pointer"
                                     title="Delete Plan"
                                 >
-                                    <i className="fa-solid fa-trash"></i>
+                                    <i className="fa-solid fa-trash text-xs"></i>
                                 </button>
                             </div>
                         </div>
                     ))}
                 </div>
             ) : (
-                <div className="bg-slate-900/50 rounded-2xl border border-slate-800 p-4">
+                <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-white/10 p-2 sm:p-4 overflow-hidden">
                     <DataTable
                         data={plans}
                         columns={columns}
@@ -340,11 +393,20 @@ const ManagePlans = () => {
             )}
 
             {isModalOpen && (
-                <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-                    <div className="bg-slate-900 p-6 rounded-lg shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto">
-                        <h2 className="text-xl font-semibold text-white mb-4">
-                            {isCreateMode ? "Create New Plan" : "Edit Plan"}
-                        </h2>
+                <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+                    <div className="bg-slate-900/95 border border-white/15 p-5 sm:p-6 rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+                        <div className="flex items-center justify-between mb-5 pb-3 border-b border-white/10">
+                            <h2 className="text-lg sm:text-xl font-bold text-white">
+                                {isCreateMode ? "Create New Plan" : "Edit Plan"}
+                            </h2>
+                            <button
+                                type="button"
+                                onClick={handleCloseModal}
+                                className="text-slate-400 hover:text-white p-1 cursor-pointer"
+                            >
+                                <i className="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
                         <form onSubmit={handleFormSubmit} className="space-y-4">
                             <div className="space-y-1">
                                 <label className="text-sm text-slate-400">Plan Type</label>
@@ -354,9 +416,8 @@ const ManagePlans = () => {
                                     onChange={handleFormChange}
                                     className="w-full p-2 rounded bg-slate-800 text-white border border-slate-700"
                                 >
-                                    <option value="BASIC">Basic Growth Plan</option>
-                                    <option value="ECONOMIC">Economic Growth Plan</option>
-                                    <option value="DIAMOND">Diamond Growth Plan</option>
+                                    <option value="TRADING">Trading Income Plan (Monthly ROI)</option>
+                                    <option value="STAKING">Fixed Staking Yield Plan</option>
                                 </select>
                             </div>
 
@@ -367,9 +428,42 @@ const ManagePlans = () => {
                                     name="title"
                                     value={formData.title}
                                     onChange={handleFormChange}
-                                    placeholder="e.g. Tier 1"
+                                    placeholder="e.g. Trading Tier 1 ($10 - $1,000)"
                                     className="w-full p-2 rounded bg-slate-800 text-white border border-slate-700"
                                 />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-1">
+                                    <label className="text-sm text-slate-400">Monthly ROI Min (%)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        name="monthlyRoiMin"
+                                        value={formData.monthlyRoiMin}
+                                        onChange={handleFormChange}
+                                        placeholder="e.g. 5"
+                                        className="w-full p-2 rounded bg-slate-800 text-white border border-slate-700"
+                                        onKeyDown={(e) => ['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
+                                        onWheel={(e) => e.target.blur()}
+                                        min="0"
+                                    />
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-sm text-slate-400">Monthly ROI Max (%)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        name="monthlyRoiMax"
+                                        value={formData.monthlyRoiMax}
+                                        onChange={handleFormChange}
+                                        placeholder="e.g. 7"
+                                        className="w-full p-2 rounded bg-slate-800 text-white border border-slate-700"
+                                        onKeyDown={(e) => ['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
+                                        onWheel={(e) => e.target.blur()}
+                                        min="0"
+                                    />
+                                </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
@@ -390,7 +484,7 @@ const ManagePlans = () => {
                                     <label className="text-sm text-slate-400">Daily ROI (%)</label>
                                     <input
                                         type="number"
-                                        step="0.1"
+                                        step="0.01"
                                         name="dailyRoi"
                                         value={formData.dailyRoi}
                                         onChange={handleFormChange}
@@ -433,49 +527,20 @@ const ManagePlans = () => {
                                 </div>
                             </div>
 
-                            {/* Stake Option */}
-                            <div className="space-y-2 border-t border-slate-700 pt-4">
-                                <label className="text-sm text-slate-400">Plan Lock Type</label>
-                                <div className="flex gap-4">
-                                    <label className="flex items-center text-white gap-2 cursor-pointer">
-                                        <input
-                                            type="radio"
-                                            name="isStaked"
-                                            checked={!formData.isStaked}
-                                            onChange={() => setFormData({ ...formData, isStaked: false, lockPeriod: 60 })}
-                                            className="accent-blue-600"
-                                        />
-                                        ✅ Flexible (No Lock)
-                                    </label>
-                                    <label className="flex items-center text-white gap-2 cursor-pointer">
-                                        <input
-                                            type="radio"
-                                            name="isStaked"
-                                            checked={formData.isStaked}
-                                            onChange={() => setFormData({ ...formData, isStaked: true })}
-                                            className="accent-blue-600"
-                                        />
-                                        🔒 Staked (Locked)
-                                    </label>
-                                </div>
-                            </div>
-
-                            {/* Lock Period (only show if staked) */}
-                            {formData.isStaked && (
+                            {/* Lock Period (only show if STAKING plan) */}
+                            {formData.planType === "STAKING" && (
                                 <div className="space-y-1 bg-blue-900/20 p-4 rounded-lg border border-blue-800">
-                                    <label className="text-sm text-blue-400">Lock Period (Days)</label>
+                                    <label className="text-sm text-blue-400">Lock Period</label>
                                     <select
                                         name="lockPeriod"
                                         value={formData.lockPeriod}
                                         onChange={handleFormChange}
                                         className="w-full p-2 rounded bg-slate-800 text-white border border-blue-700"
                                     >
-                                        <option value="60">60 Days (+3% monthly bonus)</option>
-                                        <option value="120">120 Days (+4% monthly bonus)</option>
-                                        <option value="180">180 Days (+5% monthly bonus)</option>
-                                        <option value="360">360 Days (+6% monthly bonus)</option>
-                                        <option value="540">540 Days (+7% monthly bonus)</option>
-                                        <option value="720">720 Days (+8% monthly bonus)</option>
+                                        <option value="180">180 Days (6 Months • 5–7% / month)</option>
+                                        <option value="360">360 Days (1 Year • 8–10% / month)</option>
+                                        <option value="540">540 Days (1.5 Years • 10–12% / month)</option>
+                                        <option value="720">720 Days (2 Years • 12–14% / month)</option>
                                     </select>
                                     <p className="text-xs text-blue-300 mt-1">
                                         Users cannot withdraw funds during the lock period.
