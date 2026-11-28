@@ -20,8 +20,8 @@ export const backendConfig = {
   // origin: import.meta.env.VITE_API_ORIGIN || "https://api.Safepaldapp.io",
   // base: import.meta.env.VITE_API_BASE_URL || "http://localhost:1013/api",
 
-  base: import.meta.env.VITE_API_BASE_URL || "https://api.safealtcoin.io/api",
-  origin: import.meta.env.VITE_API_ORIGIN || "https://api.safealtcoin.io",
+  base: import.meta.env.VITE_API_BASE_URL || "https://api.safenex.world/api",
+  origin: import.meta.env.VITE_API_ORIGIN || "https://api.safenex.world",
 
   // origin: import.meta.env.VITE_API_ORIGIN || "http://localhost:1013",
 };

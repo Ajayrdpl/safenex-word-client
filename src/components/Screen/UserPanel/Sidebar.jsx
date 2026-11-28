@@ -109,7 +109,7 @@ const Sidebar = ({ isOpen, onClose }) => {
   return (
     <aside
       className={`
-                fixed inset-y-0 left-0 z-30 w-64 p-6 flex flex-col
+                fixed inset-y-0 left-0 z-30 w-64 p-4 flex flex-col
                 transform transition-transform duration-300 ease-in-out 
                 bg-sidebar border-r border-dark
                 ${isOpen ? "translate-x-0" : "-translate-x-full"}
@@ -123,33 +123,29 @@ const Sidebar = ({ isOpen, onClose }) => {
       </div> */}
 
       {/* Header */}
-      <div className="flex items-center justify-between pb-6 mb-6 border-b border-dark relative">
+      <div className="flex items-center justify-between pb-4 mb-4 border-b border-dark relative">
         <div
           onClick={() => {
             handleNavigate();
             onClose();
           }}
-          className="flex flex-col items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-b from-slate-900/90 via-slate-900/60 to-slate-950/90 border border-amber-500/25 cursor-pointer group hover:border-amber-400/50 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300 w-full"
+          className="flex flex-col items-center justify-center py-3.5 px-3 rounded-2xl bg-gradient-to-b from-slate-900/90 via-slate-900/60 to-slate-950/95 border border-amber-500/25 cursor-pointer group hover:border-amber-400/50 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300 w-full"
         >
-          <div className="relative flex justify-center items-center w-full px-3 py-2 rounded-xl bg-white/[0.04] backdrop-blur-md border border-white/10 group-hover:border-amber-400/30 transition-all duration-300">
-            <img
-              src={MainContent.shortLogo}
-              alt={`${MainContent.appName} Logo`}
-              className="h-16 w-auto max-w-[190px] object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)] group-hover:scale-105 transition-transform duration-300"
-            />
-            <div className="absolute -top-1 -right-1">
-            </div>
-          </div>
-          <div className="text-center">
-            <span className="text-lg font-bold gradient-text">
-              {MainContent.appName}
+          <img
+            src={MainContent.shortLogo}
+            alt={`${MainContent.appName} Logo`}
+            className="h-11 w-auto max-w-full object-contain drop-shadow-[0_2px_12px_rgba(255,184,0,0.18)] group-hover:scale-105 transition-transform duration-300"
+          />
+          <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="text-[10px] font-semibold text-amber-400 tracking-widest uppercase">
+              Official Platform
             </span>
-            <p className="text-amber-400/80 text-xs font-semibold tracking-wider uppercase mt-0.5">Premium Trading</p>
           </div>
         </div>
         <button
           onClick={onClose}
-          className="lg:hidden text-light hover:text-accent text-2xl transition-colors duration-200 p-2 hover:bg-primary-green/10 rounded-lg"
+          className="lg:hidden absolute top-2 right-2 text-light hover:text-accent text-2xl transition-colors duration-200 p-1.5 hover:bg-white/5 rounded-lg"
         >
           ×
         </button>
@@ -910,33 +906,32 @@ const Sidebar = ({ isOpen, onClose }) => {
         /> */}
       </nav>
 
-      <div className="pt-2 mt-2 border-t border-dark">
-        <div className="">
-          <a
-            href="#"
-            className="flex items-center gap-4 px-4 py-2.5 rounded-lg text-muted hover:bg-primary-green/10 hover:text-light transition-all"
-          >
-            <i className="fa-solid fa-dollar-sign w-5 text-center"></i> USD
-          </a>
-          <a
-            href="#"
-            className="flex items-center gap-4 px-4 py-2.5 rounded-lg text-muted hover:bg-primary-green/10 hover:text-light transition-all"
-          >
-            <i className="fa-solid fa-flag-usa w-5 text-center"></i> English
-          </a>
-        </div>
-        <div className="flex justify-center gap-6 text-muted">
-
-          <a
-            href="https://t.me/safepalalt"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 ease-in-out"
-          >
-            <i className="fa-brands fa-telegram text-2xl"></i>
-          </a>
-
-        </div>
+      {/* Bottom Telegram Community Section */}
+      <div className="pt-3 mt-auto border-t border-dark">
+        <a
+          href="https://t.me/safepalalt"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group relative flex items-center justify-between w-full p-2.5 rounded-xl bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-sky-950/40 border border-sky-500/25 hover:border-sky-400/60 hover:shadow-lg hover:shadow-sky-500/15 transition-all duration-300 overflow-hidden"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#29b6f6] to-[#0288d1] flex items-center justify-center text-white shadow-md shadow-sky-500/25 group-hover:scale-105 transition-transform duration-200 flex-shrink-0">
+              <i className="fa-brands fa-telegram text-xl"></i>
+            </div>
+            <div className="text-left min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-white tracking-wide">Telegram</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              </div>
+              <p className="text-[11px] text-slate-400 group-hover:text-sky-300 transition-colors truncate">
+                Join Community
+              </p>
+            </div>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center text-slate-400 group-hover:text-white group-hover:bg-sky-500/20 transition-all flex-shrink-0 mr-0.5">
+            <i className="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+          </div>
+        </a>
       </div>
     </aside >
   );
