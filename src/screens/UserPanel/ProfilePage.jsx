@@ -16,7 +16,7 @@ const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState("profile");
   const userInfo = useSelector((state) => state?.isLoggedUser?.data);
   const location = window.location.origin;
-  const referCode = `${location}/register?referral=${userInfo?.id}`;
+  const referCode = `${location}/register?referral=${userInfo?.referralLink || userInfo?.id}`;
   const [profileData, setProfileData] = useState();
   useEffect(() => {
     setProfileData((prev) => ({
