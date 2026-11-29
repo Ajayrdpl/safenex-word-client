@@ -157,60 +157,194 @@ export const fetchDataWithCache = async () => {
   }
 };
 
+// Cache for announced EIP-6963 providers
+const announcedProviders = new Map();
+
+if (typeof window !== "undefined") {
+  const registerAnnounced = (event) => {
+    if (event?.detail?.info && event?.detail?.provider) {
+      const { rdns, name } = event.detail.info;
+      if (rdns) announcedProviders.set(rdns.toLowerCase(), event.detail.provider);
+      if (name) announcedProviders.set(name.toLowerCase(), event.detail.provider);
+    }
+  };
+
+  window.addEventListener("eip6963:announceProvider", registerAnnounced);
+  try {
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
+  } catch (e) {
+    // Ignore in SSR
+  }
+}
+
+export const getTargetProvider = (walletType = "metamask") => {
+  if (typeof window === "undefined") return null;
+
+  try {
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
+  } catch (e) {
+    // Ignore
+  }
+
+  const type = (walletType || "metamask").toLowerCase();
+  const allProviders = Array.isArray(window.ethereum?.providers)
+    ? window.ethereum.providers
+    : [];
+
+  const findAnnounced = (...keys) => {
+    for (const key of keys) {
+      const lower = key.toLowerCase();
+      if (announcedProviders.has(lower)) return announcedProviders.get(lower);
+      for (const [k, prov] of announcedProviders.entries()) {
+        if (k.includes(lower)) return prov;
+      }
+    }
+    return null;
+  };
+
+  switch (type) {
+    case "safepal": {
+      if (window.safepalProvider) return window.safepalProvider;
+      if (window.safepal?.ethereum) return window.safepal.ethereum;
+      const announced = findAnnounced("com.safepal", "safepal");
+      if (announced) return announced;
+      const fromList = allProviders.find((p) => p.isSafePal || p.isSafePalWallet);
+      if (fromList) return fromList;
+      if (
+        window.ethereum?.isSafePal ||
+        navigator.userAgent.toLowerCase().includes("safepal")
+      ) {
+        return window.ethereum;
+      }
+      return null;
+    }
+
+    case "trustwallet": {
+      if (window.trustwallet) return window.trustwallet;
+      if (window.trustWallet?.ethereum) return window.trustWallet.ethereum;
+      const announced = findAnnounced("com.trustwallet.app", "trust wallet", "trust");
+      if (announced) return announced;
+      const fromList = allProviders.find((p) => p.isTrust || p.isTrustWallet);
+      if (fromList) return fromList;
+      if (window.ethereum?.isTrust || window.ethereum?.isTrustWallet) {
+        return window.ethereum;
+      }
+      return null;
+    }
+
+    case "metamask": {
+      const announced = findAnnounced("io.metamask", "metamask");
+      if (announced) return announced;
+      const fromList = allProviders.find(
+        (p) =>
+          p.isMetaMask &&
+          !p.isSafePal &&
+          !p.isTrust &&
+          !p.isTokenPocket &&
+          !p.isOkxWallet &&
+          !p.isBitKeep &&
+          !p.isCoinbaseWallet &&
+          !p.isBraveWallet &&
+          !p.isBinance
+      );
+      if (fromList) return fromList;
+      if (
+        window.ethereum?.isMetaMask &&
+        !window.ethereum?.isSafePal &&
+        !window.ethereum?.isTrust &&
+        !window.ethereum?.isTokenPocket &&
+        !window.ethereum?.isOkxWallet &&
+        !window.ethereum?.isBitKeep
+      ) {
+        return window.ethereum;
+      }
+      return null;
+    }
+
+    case "tokenpocket": {
+      if (window.tokenpocket?.ethereum) return window.tokenpocket.ethereum;
+      const announced = findAnnounced("vip.mytokenpocket", "tokenpocket");
+      if (announced) return announced;
+      const fromList = allProviders.find((p) => p.isTokenPocket);
+      if (fromList) return fromList;
+      if (window.ethereum?.isTokenPocket) return window.ethereum;
+      return null;
+    }
+
+    case "okx": {
+      if (window.okxwallet) return window.okxwallet;
+      const announced = findAnnounced("com.okex.wallet", "okx");
+      if (announced) return announced;
+      const fromList = allProviders.find((p) => p.isOkxWallet);
+      if (fromList) return fromList;
+      return null;
+    }
+
+    case "bitget": {
+      if (window.bitkeep?.ethereum) return window.bitkeep.ethereum;
+      const announced = findAnnounced("com.bitget.web3", "bitget", "bitkeep");
+      if (announced) return announced;
+      const fromList = allProviders.find((p) => p.isBitKeep);
+      if (fromList) return fromList;
+      return null;
+    }
+
+    case "binanceweb3": {
+      if (window.binancew3w?.ethereum) return window.binancew3w.ethereum;
+      if (window.binance?.ethereum) return window.binance.ethereum;
+      const announced = findAnnounced("binance");
+      if (announced) return announced;
+      const fromList = allProviders.find((p) => p.isBinance);
+      if (fromList) return fromList;
+      return null;
+    }
+
+    default:
+      return window.ethereum || null;
+  }
+};
+
 export const getWalletAddress = async (walletType = "metamask") => {
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   const walletDisplayNames = {
     metamask: "MetaMask",
     safepal: "SafePal",
     trustwallet: "Trust Wallet",
+    tokenpocket: "Token Pocket",
+    okx: "OKX Wallet",
+    bitget: "Bitget Wallet",
+    binanceweb3: "Binance Web3",
   };
 
   const displayName = walletDisplayNames[walletType.toLowerCase()] || "Wallet";
+  const providerObj = getTargetProvider(walletType);
 
-  if (typeof window.ethereum === "undefined") {
+  if (!providerObj) {
+    if (walletType.toLowerCase() === "metamask" && window.ethereum?.isSafePal) {
+      throw new Error(
+        "SafePal Wallet extension is currently overriding MetaMask in your browser. Please open SafePal extension Settings and turn OFF 'Set as default wallet' (or select SafePal to continue)."
+      );
+    }
     if (isMobile) {
       throw new Error(
         `Please open the ${displayName} app and visit this site using the in-app browser.`
       );
     } else {
-      throw new Error(`${displayName} is not installed in your browser.`);
-    }
-  }
-
-  if (walletType.toLowerCase() === "safepal") {
-    const isSafePal =
-      window.ethereum.isSafePal ||
-      navigator.userAgent.toLowerCase().includes("safepal");
-    if (!isSafePal) {
-      throw new Error("Please use the SafePal wallet.");
-    }
-  }
-
-  if (walletType.toLowerCase() === "metamask") {
-    const isMetaMask = window.ethereum.isMetaMask;
-    if (!isMetaMask) {
-      throw new Error("Please use the MetaMask wallet.");
-    }
-  }
-
-  if (walletType.toLowerCase() === "trustwallet") {
-    const isTrustWallet = window.ethereum.isTrust;
-    if (!isTrustWallet) {
-      throw new Error("Please use the Trust Wallet.");
+      throw new Error(`${displayName} extension is not detected in your browser. Please install or enable it.`);
     }
   }
 
   try {
-    await window.ethereum.request({ method: "eth_requestAccounts" });
+    await providerObj.request({ method: "eth_requestAccounts" });
     try {
-      await window.ethereum.request({
+      await providerObj.request({
         method: "wallet_switchEthereumChain",
         params: [{ chainId: "0x38" }],
       });
     } catch (switchError) {
       if (switchError.code === 4902) {
         try {
-          await window.ethereum.request({
+          await providerObj.request({
             method: "wallet_addEthereumChain",
             params: [
               {
@@ -230,16 +364,16 @@ export const getWalletAddress = async (walletType = "metamask") => {
           console.error("Error adding BSC network:", addError);
           throw new Error("Failed to add BSC network");
         }
-      } else {
-        throw switchError;
+      } else if (switchError.code === 4001) {
+        throw new Error("Network switch rejected by user");
       }
     }
 
-    const provider = new ethers.BrowserProvider(window.ethereum);
+    const provider = new ethers.BrowserProvider(providerObj);
     const signer = await provider.getSigner();
     const userAddress = await signer.getAddress();
 
-    console.log("Connected wallet address:", userAddress);
+    console.log(`Connected ${displayName} address:`, userAddress);
 
     return userAddress;
   } catch (error) {

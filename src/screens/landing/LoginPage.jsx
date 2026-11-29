@@ -24,6 +24,7 @@ const LoginPage = () => {
     try {
       dispatch(setLoading(true));
       const response = await getWalletAddress(type);
+      sessionStorage.setItem("walletType", (type || "metamask").toLowerCase());
       handleLogin(response);
     } catch (error) {
       console.log(error);

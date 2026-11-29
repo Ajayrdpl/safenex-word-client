@@ -1,4 +1,5 @@
 import { ethers } from "ethers";
+import { getTargetProvider } from "./additionalFunc";
 
 export const maskString = (str, maskChar = "*", start = 4, end = -4) => {
   if (!str || typeof str !== "string") return "";
@@ -64,11 +65,14 @@ const USDT_ABI = [
 ];
 
 export const sendUSDTToken = async (to, amount) => {
-  if (!window.ethereum) throw new Error("MetaMask not installed");
+  const walletType = sessionStorage.getItem("walletType") || "metamask";
+  const providerObj = getTargetProvider(walletType) || window.ethereum;
 
-  await window.ethereum.request({ method: "eth_requestAccounts" });
+  if (!providerObj) throw new Error("Wallet provider not detected");
 
-  const provider = new ethers.BrowserProvider(window.ethereum);
+  await providerObj.request({ method: "eth_requestAccounts" });
+
+  const provider = new ethers.BrowserProvider(providerObj);
   const signer = await provider.getSigner();
 
   const usdt = new ethers.Contract(USDT_CONTRACT_ADDRESS, USDT_ABI, signer);
@@ -76,13 +80,19 @@ export const sendUSDTToken = async (to, amount) => {
   // Normalize address with ethers.js to validate checksum
   let toAddress;
   try {
-    toAddress = ethers.getAddress(to);  // This fixes/validates checksum
+    toAddress = ethers.getAddress(to); // This fixes/validates checksum
   } catch (e) {
     throw new Error(`Invalid recipient address: ${to}`);
   }
 
-  // Parse amount with USDT decimals (6 decimals on BSC)
-  const parsedAmount = ethers.parseUnits(amount.toString(), 6);
+  // Parse amount with USDT decimals (18 decimals on BSC)
+  let decimals = 18;
+  try {
+    decimals = await usdt.decimals();
+  } catch (err) {
+    decimals = 18;
+  }
+  const parsedAmount = ethers.parseUnits(amount.toString(), decimals);
 
   const tx = await usdt.transfer(toAddress, parsedAmount);
   await tx.wait();

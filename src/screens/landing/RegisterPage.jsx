@@ -164,7 +164,7 @@ const RegisterPage = () => {
       dispatch(setLoading(true));
       const response = await getWalletAddress(type);
       setFormData({ ...formData, walletAddress: response });
-      sessionStorage.setItem("walletType", response);
+      sessionStorage.setItem("walletType", (type || "metamask").toLowerCase());
     } catch (error) {
       console.log(error);
       Swal.fire({

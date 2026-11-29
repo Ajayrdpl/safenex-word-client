@@ -9,6 +9,7 @@ import { setLoading } from "../../redux/slices/loadingSlice";
 import { investInDollarBank, investInDollarBankFromWithdrawalWallet } from "../../api/user.api";
 import { getCompanyWalletAddress } from "../../api/currency.api";
 import { AuthenticatedUserRouters } from "../../constants/routes";
+import { getTargetProvider } from "../../utils/additionalFunc";
 
 const getMoneySymbol = () => "$";
 
@@ -63,88 +64,78 @@ const DollarBankPage = () => {
     try {
       dispatch(setLoading(true));
 
-      if (window.ethereum) {
-        const walletType = sessionStorage.getItem("walletType");
-        if (walletType === "safepal") {
-          const isSafePal =
-            window.ethereum.isSafePal ||
-            navigator.userAgent.toLowerCase().includes("safepal");
-          if (!isSafePal) {
-            throw new Error("Please use SafePal wallet.");
-          }
-        }
-        if (walletType === "metamask") {
-          const isMetaMask = window.ethereum.isMetaMask;
-          if (!isMetaMask) {
-            throw new Error("Please use MetaMask wallet.");
-          }
-        }
-        if (walletType === "trustwallet") {
-          const isTrustWallet = window.ethereum.isTrust;
-          if (!isTrustWallet) {
-            throw new Error("Please use Trust Wallet.");
-          }
-        }
-        await window.ethereum.request({ method: "eth_requestAccounts" });
+      const savedWalletType = sessionStorage.getItem("walletType") || "metamask";
+      const targetProvider = getTargetProvider(savedWalletType) || window.ethereum;
 
-        try {
-          await window.ethereum.request({
-            method: "wallet_switchEthereumChain",
-            params: [{ chainId: "0x38" }],
-          });
-        } catch (switchError) {
-          if (switchError.code === 4902) {
-            try {
-              await window.ethereum.request({
-                method: "wallet_addEthereumChain",
-                params: [
-                  {
-                    chainId: "0x38",
-                    chainName: "Binance Smart Chain",
-                    nativeCurrency: {
-                      name: "BNB",
-                      symbol: "BNB",
-                      decimals: 18,
-                    },
-                    rpcUrls: ["https://bsc-dataseed1.binance.org/"],
-                    blockExplorerUrls: ["https://bscscan.com/"],
-                  },
-                ],
-              });
-            } catch (addError) {
-              console.error("Error adding BSC network:", addError);
-              throw new Error("Failed to add BSC network");
-            }
-          } else {
-            throw switchError;
-          }
-        }
-
-        const provider = new ethers.BrowserProvider(window.ethereum);
-        const signer = await provider.getSigner();
-        const userAddress = await signer.getAddress();
-        console.log("Connected wallet address:", userAddress);
-        
-        if (userAddress != userInfo?.account) {
-          throw new Error("Please connect to the registered wallet.");
-        }
-        
-        let recipientAddress = await getCompanyWalletAddress();
-        if (!recipientAddress || !recipientAddress.startsWith("0x")) {
-          recipientAddress = import.meta.env.VITE_WALLET_ADDRESS || "0x33444337143719E7AE4C0C92a65079E3cb988f8D";
-        }
-        recipientAddress = recipientAddress.trim();
-        if (!recipientAddress) {
-          toast.error("Please enter a recipient address");
-          return;
-        }
-
-        const chainId = await window.ethereum.request({
-          method: "eth_chainId",
+      if (!targetProvider) {
+        Swal.fire({
+          icon: "error",
+          title: "Wallet Not Found",
+          text: `Please ensure your ${savedWalletType} wallet extension is installed and enabled.`,
         });
-        if (chainId !== "0x38") {
-          throw new Error("Please connect to BSC network first");
+        throw new Error("Wallet provider not found.");
+      }
+
+      await targetProvider.request({ method: "eth_requestAccounts" });
+
+      try {
+        await targetProvider.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: "0x38" }],
+        });
+      } catch (switchError) {
+        if (switchError.code === 4902) {
+          try {
+            await targetProvider.request({
+              method: "wallet_addEthereumChain",
+              params: [
+                {
+                  chainId: "0x38",
+                  chainName: "Binance Smart Chain",
+                  nativeCurrency: {
+                    name: "BNB",
+                    symbol: "BNB",
+                    decimals: 18,
+                  },
+                  rpcUrls: ["https://bsc-dataseed1.binance.org/"],
+                  blockExplorerUrls: ["https://bscscan.com/"],
+                },
+              ],
+            });
+          } catch (addError) {
+            console.error("Error adding BSC network:", addError);
+            throw new Error("Failed to add BSC network");
+          }
+        } else if (switchError.code === 4001) {
+          throw new Error("Network switch rejected by user");
         }
+      }
+
+      const provider = new ethers.BrowserProvider(targetProvider);
+      const signer = await provider.getSigner();
+      const userAddress = await signer.getAddress();
+      console.log("Connected wallet address:", userAddress);
+      
+      if (userAddress != userInfo?.account) {
+        throw new Error("Please connect to the registered wallet.");
+      }
+      
+      let recipientAddress = await getCompanyWalletAddress();
+      if (!recipientAddress || !recipientAddress.startsWith("0x")) {
+        recipientAddress = import.meta.env.VITE_WALLET_ADDRESS || "0x33444337143719E7AE4C0C92a65079E3cb988f8D";
+      }
+      recipientAddress = recipientAddress.trim();
+      if (!recipientAddress) {
+        toast.error("Please enter a recipient address");
+        return;
+      }
+
+      const chainId = await targetProvider.request({
+        method: "eth_chainId",
+      });
+      if (chainId !== "0x38") {
+        throw new Error("Please connect to BSC network first");
+      }
 
         const usdtContract = new ethers.Contract(
           USDT_ADDRESS,
@@ -178,14 +169,6 @@ const DollarBankPage = () => {
           toWalletAddress: recipientAddress,
           fromWalletAddress: userAddress,
         });
-      } else {
-        Swal.fire({
-          icon: "error",
-          title: "Connection Failed",
-          text: "Wallet is not installed.",
-        });
-        throw new Error("Wallet is not installed.");
-      }
     } catch (error) {
       console.error("Error during wallet connection or payment:", error);
       Swal.fire({
