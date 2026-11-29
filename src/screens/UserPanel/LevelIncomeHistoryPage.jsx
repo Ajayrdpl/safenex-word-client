@@ -108,7 +108,7 @@ const LevelIncomeHistoryPage = () => {
       ),
     },
     {
-      header: "ROI Dividend",
+      header: "Level Income",
       accessor: "income",
       cell: (row) => (
         <span className="font-medium text-green-400 text-nowrap">
