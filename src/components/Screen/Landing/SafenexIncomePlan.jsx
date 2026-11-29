@@ -67,6 +67,7 @@ const levelIncome = [
 ];
 
 const stakingPlans = [
+  { period: "180 Days (6 Months)", monthly: "5% / month", total: "~30%" },
   { period: "360 Days (1 Year)", monthly: "6% / month", total: "~72%" },
   { period: "540 Days (1.5 Years)", monthly: "7% / month", total: "~98%" },
   { period: "720 Days (2 Years)", monthly: "8% / month", total: "~136%" },

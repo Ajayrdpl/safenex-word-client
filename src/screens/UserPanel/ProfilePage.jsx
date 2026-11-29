@@ -10,7 +10,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { shareReferralCode } from "../../utils/additionalFunc";
 import Tabs from "../../components/Screen/UserPanel/Tabs";
 import { setLoading } from "../../redux/slices/loadingSlice";
-import { updateProfile } from "../../api/user.api";
+import { updateProfile, getUserProfile } from "../../api/user.api";
 
 const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState("profile");
@@ -18,21 +18,49 @@ const ProfilePage = () => {
   const location = window.location.origin;
   const referCode = `${location}/register?referral=${userInfo?.referralLink || userInfo?.id}`;
   const [profileData, setProfileData] = useState();
+  const [fetchedUser, setFetchedUser] = useState(null);
+
   useEffect(() => {
+    let isMounted = true;
+    const fetchFreshUser = async () => {
+      try {
+        const res = await getUserProfile();
+        if (isMounted && res?.success && res?.data) {
+          setFetchedUser(res.data);
+        }
+      } catch (e) {
+        console.error("Failed to load user profile", e);
+      }
+    };
+    fetchFreshUser();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const activeUser = fetchedUser || userInfo;
+
+  useEffect(() => {
+    const sponsor = activeUser?.sponsor;
+    const sponsorId = sponsor?.id || (typeof sponsor === "string" ? sponsor : null);
+    const sponsorUsername = sponsor?.username;
+
     setProfileData((prev) => ({
       ...prev,
-      id: userInfo?.id,
-      walletAddress: userInfo?.account,
-      username: userInfo?.username,
-      email: userInfo?.email || "Not Available",
-      mobile: userInfo?.mobile || "Not Available",
-      country: userInfo?.country || "Not Available",
-      countryCode: userInfo?.countryCode || "Not Available",
+      id: activeUser?.id,
+      walletAddress: activeUser?.account,
+      username: activeUser?.username,
+      sponsorId: sponsorId || "Root User (Direct)",
+      sponsorUsername: sponsorUsername || (sponsorId ? "Safenex Member" : "Direct Admin"),
+      email: activeUser?.email || "Not Available",
+      mobile: activeUser?.mobile || "Not Available",
+      country: activeUser?.country || "Not Available",
+      countryCode: activeUser?.countryCode || "Not Available",
       picture:
-        userInfo?.picture ||
+        activeUser?.picture ||
         "https://api.dicebear.com/8.x/lorelei/svg?seed=Lanre",
     }));
-  }, [userInfo]);
+  }, [activeUser]);
 
   const [is2FAEnabled, setIs2FAEnabled] = useState(true);
   const tabs = [
@@ -134,7 +162,31 @@ const ProfileContent = ({ profileData, setProfileData }) => {
             value={profileData?.username}
             onChange={handleInputChange}
             readOnly
-            className="w-full bg-slate-900/80 border border-slate-700 rounded-lg py-2.5 px-3 text-slate-400 cursor-not-allowed"
+            className="w-full bg-slate-900/80 border border-slate-700 rounded-lg py-2.5 px-3 text-slate-400 cursor-not-allowed capitalize"
+          />
+        </div>
+        <div>
+          <label className="text-sm text-gold mb-2 flex items-center gap-1.5 font-medium">
+            <i className="fa-solid fa-user-check text-xs"></i>
+            Sponsor ID / Code
+          </label>
+          <input
+            type="text"
+            value={profileData?.sponsorId || "Root User (Direct)"}
+            readOnly
+            className="w-full bg-slate-900/80 border border-gold/40 rounded-lg py-2.5 px-3 text-gold font-semibold cursor-not-allowed"
+          />
+        </div>
+        <div>
+          <label className="text-sm text-gold mb-2 flex items-center gap-1.5 font-medium">
+            <i className="fa-solid fa-id-badge text-xs"></i>
+            Sponsor Username
+          </label>
+          <input
+            type="text"
+            value={profileData?.sponsorUsername || "—"}
+            readOnly
+            className="w-full bg-slate-900/80 border border-gold/40 rounded-lg py-2.5 px-3 text-hero-primary font-semibold cursor-not-allowed capitalize"
           />
         </div>
         <div>

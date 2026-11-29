@@ -14,6 +14,7 @@ import Swal from "sweetalert2";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 
 const STAKING_PRESETS = {
+  180: { title: "6 Months Fixed Stake", min: 5, max: 5 },
   360: { title: "1 Year Fixed Stake", min: 6, max: 6 },
   540: { title: "1.5 Years Fixed Stake", min: 7, max: 7 },
   720: { title: "2 Years Fixed Stake", min: 8, max: 8 },

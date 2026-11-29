@@ -1,4 +1,5 @@
-import { useState } from "react";
+/* eslint-disable react/prop-types */
+import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import {
   maskEmailAddress,
@@ -8,16 +9,41 @@ import {
 import { toast } from "react-toastify";
 import { MdOutlineShare } from "react-icons/md";
 import { TbCopyCheck, TbCopy } from "react-icons/tb";
+import { getUserProfile } from "../../../api/user.api";
 
-const ProfileCard = () => {
-  const user = useSelector((state) => state?.isLoggedUser?.data);
-  console.log("=== USER DATA ===", user);
-  console.log("User ID:", user?.id);
-  console.log("User _id:", user?._id);
-  console.log("All User Keys:", Object.keys(user || {}));
+const ProfileCard = ({ dashboardUser }) => {
+  const reduxUser = useSelector((state) => state?.isLoggedUser?.data);
+  const [profileUser, setProfileUser] = useState(null);
   const [copiedText1, setCopiedText1] = useState(false);
+  const [copiedSponsor, setCopiedSponsor] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadProfile = async () => {
+      try {
+        const res = await getUserProfile();
+        if (isMounted && res?.success && res?.data) {
+          setProfileUser(res.data);
+        }
+      } catch (e) {
+        console.error("Failed to load profile user", e);
+      }
+    };
+    loadProfile();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const user = profileUser || reduxUser;
+  const sponsor = user?.sponsor || dashboardUser?.sponsor;
+  const sponsorId =
+    sponsor?.id ||
+    (typeof sponsor === "string" ? sponsor : null);
+  const sponsorUsername = sponsor?.username;
+
   const location = window.location.origin;
-  const referCode = `${location}/register?referral=${user?.referralLink}`;
+  const referCode = `${location}/register?referral=${user?.referralLink || user?.id}`;
   const handleCopy = (text, setCopiedState) => {
     navigator.clipboard
       .writeText(text)
@@ -38,23 +64,61 @@ const ProfileCard = () => {
           user?.picture || "https://api.dicebear.com/8.x/lorelei/svg?seed=Lanre"
         }
         alt="User Avatar"
-        className="w-24 h-24 rounded-full border-4 border-chamoisee/50 -mt-16 shadow-lg"
+        className="w-24 h-24 rounded-full border-4 border-chamoisee/50 -mt-16 shadow-lg object-cover"
       />
       <h3 className="text-xl font-bold text-hero-primary mt-4">{user?.id || "N/A"}</h3>
-      <h3 className="text-xl font-bold text-hero-primary mb-2 capitalize">
+      <h3 className="text-xl font-bold text-hero-primary mb-1 capitalize">
         {user?.username || "N/A"}
       </h3>
-      <p className="text-sm text-hero-secondary">Your Personal Profile</p>
+      <p className="text-xs text-hero-secondary mb-3">Your Personal Profile</p>
 
-      <hr className="w-full border-delft-blue my-4" />
+      {/* Sponsor Details Highlight Card */}
+      <div className="w-full bg-space-cadet/50 border border-gold/30 rounded-xl p-3 my-2 space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-hero-secondary flex items-center gap-1.5 font-medium">
+            <i className="fa-solid fa-user-check text-gold"></i>
+            Sponsor Code:
+          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="font-bold text-gold tracking-wide">
+              {sponsorId || "Root User (Direct)"}
+            </span>
+            {sponsorId && (
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(sponsorId);
+                  setCopiedSponsor(true);
+                  toast.success("Sponsor ID copied!");
+                  setTimeout(() => setCopiedSponsor(false), 2000);
+                }}
+                className="text-hero-secondary hover:text-gold transition-colors p-0.5"
+                title="Copy Sponsor ID"
+              >
+                {copiedSponsor ? (
+                  <TbCopyCheck className="w-3.5 h-3.5 text-gold" />
+                ) : (
+                  <TbCopy className="w-3.5 h-3.5" />
+                )}
+              </button>
+            )}
+          </div>
+        </div>
 
-      <div className="w-full space-y-3 text-sm">
-        <div className="flex justify-between">
-          <span className="text-hero-secondary">Sponsored By:</span>
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-hero-secondary flex items-center gap-1.5 font-medium">
+            <i className="fa-solid fa-id-badge text-gold"></i>
+            Sponsor Username:
+          </span>
           <span className="font-semibold text-hero-primary capitalize">
-            {user?.sponsor?.id || "N/A"}
+            {sponsorUsername || (sponsorId ? "Safenex Member" : "Direct Admin")}
           </span>
         </div>
+      </div>
+
+      <hr className="w-full border-delft-blue my-3" />
+
+      <div className="w-full space-y-2.5 text-sm">
         <div className="flex justify-between">
           <span className="text-hero-secondary">Email:</span>
           <span className="font-semibold text-hero-primary">

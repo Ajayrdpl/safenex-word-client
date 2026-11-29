@@ -26,6 +26,7 @@ import { Bot, TrendingUp } from "lucide-react";
 const Dashboard1 = () => {
   const [transactionHistory, setTransactionHistory] = useState(null);
   const role = useSelector((state) => state?.isLoggedUser?.role);
+  const userInfo = useSelector((state) => state?.isLoggedUser?.data);
   const access = localStorage.getItem("access");
   console.log(access, "access");
   // const role = "ADMIN";
@@ -265,8 +266,44 @@ const Dashboard1 = () => {
     // },
   ];
 
+  const sponsorId =
+    userInfo?.sponsor?.id ||
+    totalIncome?.user?.sponsor?.id ||
+    (typeof userInfo?.sponsor === "string" ? userInfo?.sponsor : null);
+  const sponsorUsername =
+    userInfo?.sponsor?.username || totalIncome?.user?.sponsor?.username;
+
   return (
     <div className="space-y-8 min-h-screen p-6 bg-rich-black">
+      {role === "USER" && (
+        <div className="card hero-glass p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-glass-border">
+          <div>
+            <h2 className="text-2xl font-bold hero-text-gradient capitalize">
+              Welcome, {userInfo?.username || totalIncome?.user?.username || "Investor"}
+            </h2>
+            <p className="text-xs text-hero-secondary mt-1 flex items-center gap-2">
+              <span>User ID: <strong className="text-hero-primary">{userInfo?.id || totalIncome?.user?.id || "N/A"}</strong></span>
+              <span className="text-delft-blue">•</span>
+              <span>Level: <strong className="text-gold">Level {Number(totalIncome?.user?.currentLevel ?? 0)}</strong></span>
+            </p>
+          </div>
+          <div className="flex items-center gap-3 bg-space-cadet/60 border border-gold/30 rounded-xl px-4 py-3">
+            <div className="w-10 h-10 rounded-lg bg-gold/15 flex items-center justify-center text-gold border border-gold/30">
+              <i className="fa-solid fa-user-shield text-lg"></i>
+            </div>
+            <div>
+              <p className="text-xs text-hero-secondary">Sponsor Details</p>
+              <p className="text-sm font-bold text-gold tracking-wide">
+                {sponsorId || "Root User"}{" "}
+                <span className="text-xs font-normal text-hero-primary">
+                  ({sponsorUsername || (sponsorId ? "Safenex Member" : "Direct Admin")})
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {role === "USER" && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {revenueOverview.map((item) => (
@@ -345,7 +382,7 @@ const Dashboard1 = () => {
             <EarningsChart />
           </div>
           <div className="lg:col-span-1 card hero-glass">
-            <ProfileCard />
+            <ProfileCard dashboardUser={totalIncome?.user} />
           </div>
         </div>
       )}

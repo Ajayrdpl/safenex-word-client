@@ -17,7 +17,7 @@ import { setLoading } from "../../../redux/slices/loadingSlice";
 const Header3 = ({ onMenuClick }) => {
   const access = localStorage.getItem("access");
   const adminId = localStorage.getItem("adminId");
-  const userInfo = useSelector((state) => state?.userInfo?.userInfo);
+  const userInfo = useSelector((state) => state?.isLoggedUser?.data || state?.userInfo?.userInfo);
   //   const [isDarkMode, setIsDarkMode] = useState(true);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -192,6 +192,13 @@ const Header3 = ({ onMenuClick }) => {
               <p className="text-sm text-muted">
                 {maskWalletAddress(userInfo?.account)}
               </p>
+              {(userInfo?.sponsor?.id || userInfo?.sponsor) && (
+                <p className="text-xs text-gold mt-1.5 font-medium flex items-center gap-1">
+                  <i className="fa-solid fa-user-check text-[10px]"></i>
+                  Sponsor: {userInfo?.sponsor?.id || (typeof userInfo?.sponsor === 'string' ? userInfo.sponsor : 'Root')}
+                  {userInfo?.sponsor?.username ? ` (${userInfo?.sponsor?.username})` : ''}
+                </p>
+              )}
             </div>
             <div className="p-2">
               <Link

@@ -640,3 +640,12 @@ export async function getUserStakingIncomeHistory() {
     return error?.response?.data || { success: false, message: error.message };
   }
 }
+
+export async function getUserProfile() {
+  try {
+    const response = await Axios.get(`${userApi}/get-user`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+}
