@@ -31,7 +31,7 @@ const ManagePlans = () => {
         monthlyRoiMax: "",
         dailyRoi: "",
         isStaked: false,
-        lockPeriod: 180,
+        lockPeriod: 360,
         status: true,
     });
 
@@ -97,7 +97,7 @@ const ManagePlans = () => {
             monthlyRoiMax: plan.monthlyRoiMax || "",
             dailyRoi: plan.dailyRoi,
             isStaked: plan.isStaked || false,
-            lockPeriod: plan.lockPeriod || 180,
+            lockPeriod: plan.lockPeriod || 360,
             status: plan.status,
         });
     };
@@ -116,7 +116,7 @@ const ManagePlans = () => {
             monthlyRoiMax: "",
             dailyRoi: "",
             isStaked: false,
-            lockPeriod: 180,
+            lockPeriod: 360,
             status: true,
         });
     };
@@ -137,8 +137,8 @@ const ManagePlans = () => {
             if (name === "planType") {
                 if (value === "STAKING") {
                     next.isStaked = true;
-                    next.lockPeriod = prev.lockPeriod || 180;
-                    next.duration = prev.lockPeriod || 180;
+                    next.lockPeriod = prev.lockPeriod || 360;
+                    next.duration = prev.lockPeriod || 360;
                 } else if (value === "TRADING") {
                     next.isStaked = false;
                     next.duration = 30;
@@ -536,10 +536,9 @@ const ManagePlans = () => {
                                         onChange={handleFormChange}
                                         className="w-full p-2 rounded bg-slate-800 text-white border border-blue-700"
                                     >
-                                        <option value="180">180 Days (6 Months • 5–7% / month)</option>
-                                        <option value="360">360 Days (1 Year • 8–10% / month)</option>
-                                        <option value="540">540 Days (1.5 Years • 10–12% / month)</option>
-                                        <option value="720">720 Days (2 Years • 12–14% / month)</option>
+                                        <option value="360">360 Days (1 Year • 6% / month)</option>
+                                        <option value="540">540 Days (1.5 Years • 7% / month)</option>
+                                        <option value="720">720 Days (2 Years • 8% / month)</option>
                                     </select>
                                     <p className="text-xs text-blue-300 mt-1">
                                         Users cannot withdraw funds during the lock period.

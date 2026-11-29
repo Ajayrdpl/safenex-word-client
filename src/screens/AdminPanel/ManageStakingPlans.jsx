@@ -14,10 +14,9 @@ import Swal from "sweetalert2";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 
 const STAKING_PRESETS = {
-  180: { title: "6 Months Fixed Stake", min: 5, max: 7 },
-  360: { title: "1 Year Fixed Stake", min: 8, max: 10 },
-  540: { title: "1.5 Years Fixed Stake", min: 10, max: 12 },
-  720: { title: "2 Years Fixed Stake", min: 12, max: 14 },
+  360: { title: "1 Year Fixed Stake", min: 6, max: 6 },
+  540: { title: "1.5 Years Fixed Stake", min: 7, max: 7 },
+  720: { title: "2 Years Fixed Stake", min: 8, max: 8 },
 };
 
 const ManageStakingPlans = () => {
@@ -29,13 +28,13 @@ const ManageStakingPlans = () => {
   const [viewType, setViewType] = useState("grid");
 
   const [formData, setFormData] = useState({
-    title: STAKING_PRESETS[180].title,
-    lockPeriod: 180,
+    title: STAKING_PRESETS[360].title,
+    lockPeriod: 360,
     minAmount: 10,
     maxAmount: "",
-    monthlyRoiMin: 5,
-    monthlyRoiMax: 7,
-    dailyRoi: (5 / 30).toFixed(2),
+    monthlyRoiMin: 6,
+    monthlyRoiMax: 6,
+    dailyRoi: (6 / 30).toFixed(2),
     status: true,
   });
 
@@ -86,7 +85,7 @@ const ManageStakingPlans = () => {
     setIsModalOpen(true);
     setFormData({
       title: plan.title,
-      lockPeriod: plan.lockPeriod || plan.duration || 180,
+      lockPeriod: plan.lockPeriod || plan.duration || 360,
       minAmount: plan.min,
       maxAmount: plan.max || "",
       monthlyRoiMin: plan.monthlyRoiMin || "",
@@ -101,13 +100,13 @@ const ManageStakingPlans = () => {
     setIsCreateMode(true);
     setIsModalOpen(true);
     setFormData({
-      title: STAKING_PRESETS[180].title,
-      lockPeriod: 180,
+      title: STAKING_PRESETS[360].title,
+      lockPeriod: 360,
       minAmount: 10,
       maxAmount: "",
-      monthlyRoiMin: 5,
-      monthlyRoiMax: 7,
-      dailyRoi: (5 / 30).toFixed(2),
+      monthlyRoiMin: 6,
+      monthlyRoiMax: 6,
+      dailyRoi: (6 / 30).toFixed(2),
       status: true,
     });
   };
@@ -299,7 +298,7 @@ const ManageStakingPlans = () => {
             Manage Staking Plans
           </h1>
           <p className="text-slate-400 mt-1 text-xs sm:text-sm">
-            Configure Fixed Staking Yield plans (60D: 3%, 120D: 4%, 180D: 5%, 360D: 6%, 540D: 7%, 720D: 8%).
+            Configure Fixed Staking Yield plans (360D: 6%, 540D: 7%, 720D: 8%).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
@@ -386,7 +385,6 @@ const ManageStakingPlans = () => {
                   onChange={handleFormChange}
                   className="w-full mt-1 p-2.5 rounded-xl bg-slate-800 text-white border border-slate-700"
                 >
-                  <option value="180">6 Months (180 Days)</option>
                   <option value="360">1 Year (360 Days)</option>
                   <option value="540">1.5 Years (540 Days)</option>
                   <option value="720">2 Years (720 Days)</option>

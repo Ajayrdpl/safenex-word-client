@@ -19,14 +19,11 @@ const InvestmentModal = ({ plan, onClose }) => {
   const [selectedStakePlan, setSelectedStakePlan] = useState(null); // null = no stake, or object with lock details
   const MINIMUM_AMOUNT = 0.000001;
 
-  // Fixed Stake Plans matching backend
+  // Fixed Stake Plans matching backend (Minimum 360 Days Lock)
   const fixedStakePlans = [
     { label: "720 Days Lock (+8% monthly)", lockPeriod: 720, bonusPercent: 8, totalReturn: 136 },
     { label: "540 Days Lock (+7% monthly)", lockPeriod: 540, bonusPercent: 7, totalReturn: 98 },
     { label: "360 Days Lock (+6% monthly)", lockPeriod: 360, bonusPercent: 6, totalReturn: 72 },
-    { label: "180 Days Lock (+5% monthly)", lockPeriod: 180, bonusPercent: 5, totalReturn: 30 },
-    { label: "120 Days Lock (+4% monthly)", lockPeriod: 120, bonusPercent: 4, totalReturn: 16 },
-    { label: "60 Days Lock (+3% monthly)", lockPeriod: 60, bonusPercent: 3, totalReturn: 6 },
     { label: "No Lock (Flexible)", lockPeriod: 0, bonusPercent: 0, totalReturn: 0 },
   ];
 
@@ -36,8 +33,8 @@ const InvestmentModal = ({ plan, onClose }) => {
       setAmount(10);
       setSelectedStakePlan({
         label: `${plan.lockPeriod || plan.duration} Days Lock`,
-        lockPeriod: plan.lockPeriod || plan.duration || 180,
-        bonusPercent: plan.monthlyRoiMin || 5,
+        lockPeriod: plan.lockPeriod || plan.duration || 360,
+        bonusPercent: plan.monthlyRoiMin || 6,
         totalReturn: plan.totalRoi || 0,
       });
     } else {
