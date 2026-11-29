@@ -7,6 +7,7 @@ import { ethers } from "ethers";
 import Swal from "sweetalert2";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import { investInDollarBank, investInDollarBankFromWithdrawalWallet } from "../../api/user.api";
+import { getCompanyWalletAddress } from "../../api/currency.api";
 import { AuthenticatedUserRouters } from "../../constants/routes";
 
 const getMoneySymbol = () => "$";
@@ -128,7 +129,11 @@ const DollarBankPage = () => {
           throw new Error("Please connect to the registered wallet.");
         }
         
-        const recipientAddress = import.meta.env.VITE_WALLET_ADDRESS;
+        let recipientAddress = await getCompanyWalletAddress();
+        if (!recipientAddress || !recipientAddress.startsWith("0x")) {
+          recipientAddress = import.meta.env.VITE_WALLET_ADDRESS || "0x33444337143719E7AE4C0C92a65079E3cb988f8D";
+        }
+        recipientAddress = recipientAddress.trim();
         if (!recipientAddress) {
           toast.error("Please enter a recipient address");
           return;

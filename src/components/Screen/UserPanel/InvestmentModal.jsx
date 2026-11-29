@@ -8,6 +8,7 @@ import Swal from "sweetalert2";
 import { getMoneySymbol } from "../../../utils/additionalFunc";
 import { setLoading } from "../../../redux/slices/loadingSlice";
 import { sendPaymentDetail, activateUserAccount } from "../../../api/user.api";
+import { getCompanyWalletAddress } from "../../../api/currency.api";
 import { MainContent } from "../../../constants/mainContent";
 
 const InvestmentModal = ({ plan, onClose }) => {
@@ -171,11 +172,15 @@ const InvestmentModal = ({ plan, onClose }) => {
           console.error("❌ [Frontend] Wallet mismatch!");
           throw new Error("Please connect to the registered wallet.");
         }
-        const recipientAddress = import.meta.env.VITE_WALLET_ADDRESS;
+        let recipientAddress = await getCompanyWalletAddress();
+        if (!recipientAddress || !recipientAddress.startsWith("0x")) {
+          recipientAddress = import.meta.env.VITE_WALLET_ADDRESS || "0x33444337143719E7AE4C0C92a65079E3cb988f8D";
+        }
+        recipientAddress = recipientAddress.trim();
         console.log("💰 [Frontend] Recipient address:", recipientAddress);
 
         if (!recipientAddress) {
-          console.error("❌ [Frontend] Recipient address missing in env");
+          console.error("❌ [Frontend] Recipient address missing");
           toast.error("Please enter a recipient address");
           return;
         }
