@@ -30,6 +30,7 @@ const RegisterPage = () => {
 
   const [formData, setFormData] = useState({
     referral: "",
+    username: "",
     walletAddress: "",
   });
 
@@ -95,6 +96,11 @@ const RegisterPage = () => {
       isValid = false;
     }
 
+    if (formData.username && formData.username.trim().length > 0 && formData.username.trim().length < 3) {
+      validationErrors.username = "Username must be at least 3 characters long";
+      isValid = false;
+    }
+
     setErrors(validationErrors);
 
     return isValid;
@@ -105,6 +111,7 @@ const RegisterPage = () => {
       dispatch(setLoading(true));
       const response = await createUserApi({
         ...formData,
+        username: formData.username ? formData.username.trim() : "",
         walletAddress: walletAddress || formData.walletAddress,
       });
 
@@ -237,6 +244,24 @@ const RegisterPage = () => {
                 className="w-full input-field bg-space-cadet/80 cursor-not-allowed text-ecru"
                 value={sponsorName}
               />
+            </div>
+
+            {/* Username / Name */}
+            <div className="space-y-2">
+              <label className="text-sm text-beaver mb-2 block flex items-center gap-2">
+                <User className="w-4 h-4" />
+                Your Username / Name
+              </label>
+              <input
+                type="text"
+                placeholder="Enter your username or full name"
+                className="w-full input-field focus:border-chamoisee focus:ring-2 focus:ring-chamoisee/20"
+                value={formData.username}
+                onChange={(e) => handleChange(e, "username")}
+              />
+              {errors.username && (
+                <p className="text-red-400 text-xs mt-1">{errors.username}</p>
+              )}
             </div>
 
             {/* Wallet Address */}
