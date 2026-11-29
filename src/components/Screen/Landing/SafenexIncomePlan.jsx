@@ -33,8 +33,8 @@ const incomeOverview = [
   {
     id: 4,
     title: "Fixed Staking Yield",
-    nature: "6M – 2Y Lock",
-    desc: "Lock assets and earn 5% to 14% monthly fixed staking yield.",
+    nature: "60D – 720D Lock",
+    desc: "Lock assets and earn 3% to 8% monthly fixed staking yield.",
     icon: Lock,
   },
   {
@@ -67,10 +67,12 @@ const levelIncome = [
 ];
 
 const stakingPlans = [
-  { period: "6 Months", monthly: "5% – 7% / month", total: "30% – 42%" },
-  { period: "1 Year", monthly: "8% – 10% / month", total: "96% – 120%" },
-  { period: "1.5 Years", monthly: "10% – 12% / month", total: "180% – 216%" },
-  { period: "2 Years", monthly: "12% – 14% / month", total: "288% – 336%" },
+  { period: "60 Days", monthly: "3% / month", total: "~6%" },
+  { period: "120 Days", monthly: "4% / month", total: "~16%" },
+  { period: "180 Days", monthly: "5% / month", total: "~30%" },
+  { period: "360 Days", monthly: "6% / month", total: "~72%" },
+  { period: "540 Days", monthly: "7% / month", total: "~98%" },
+  { period: "720 Days", monthly: "8% / month", total: "~136%" },
 ];
 
 const achievementRewards = [

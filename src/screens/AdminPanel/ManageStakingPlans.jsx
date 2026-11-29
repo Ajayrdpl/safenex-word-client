@@ -299,7 +299,7 @@ const ManageStakingPlans = () => {
             Manage Staking Plans
           </h1>
           <p className="text-slate-400 mt-1 text-xs sm:text-sm">
-            Configure Fixed Staking Yield plans (6M: 5–7%, 1Y: 8–10%, 1.5Y: 10–12%, 2Y: 12–14%).
+            Configure Fixed Staking Yield plans (60D: 3%, 120D: 4%, 180D: 5%, 360D: 6%, 540D: 7%, 720D: 8%).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
