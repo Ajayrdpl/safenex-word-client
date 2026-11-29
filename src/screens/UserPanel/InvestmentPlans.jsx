@@ -229,7 +229,7 @@ const InvestmentPlans = () => {
             INVESTMENT <span className="bg-gradient-to-r from-amber-300 to-blue-400 bg-clip-text text-transparent">PLANS</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
-            Choose a Trading Income or Fixed Staking plan to start earning.
+            Choose a Trading Income plan to start earning.
           </p>
         </div>
 

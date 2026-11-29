@@ -14,37 +14,20 @@ import { MainContent } from "../../../constants/mainContent";
 const InvestmentModal = ({ plan, onClose }) => {
   const dispatch = useDispatch();
   const userInfo = useSelector((state) => state?.isLoggedUser?.data);
-  console.log(userInfo)
   const [amount, setAmount] = useState(0);
-  const [selectedStakePlan, setSelectedStakePlan] = useState(null); // null = no stake, or object with lock details
   const MINIMUM_AMOUNT = 0.000001;
 
-  // Fixed Stake Plans matching backend (Minimum 360 Days Lock)
-  const fixedStakePlans = [
-    { label: "720 Days Lock (+8% monthly)", lockPeriod: 720, bonusPercent: 8, totalReturn: 136 },
-    { label: "540 Days Lock (+7% monthly)", lockPeriod: 540, bonusPercent: 7, totalReturn: 98 },
-    { label: "360 Days Lock (+6% monthly)", lockPeriod: 360, bonusPercent: 6, totalReturn: 72 },
-    { label: "No Lock (Flexible)", lockPeriod: 0, bonusPercent: 0, totalReturn: 0 },
-  ];
+  const isStakingPlan = plan?.planType === "STAKING";
 
   useEffect(() => {
-    console.log("plan", plan)
-    if (plan?.planType === "STAKING") {
+    if (isStakingPlan) {
       setAmount(10);
-      setSelectedStakePlan({
-        label: `${plan.lockPeriod || plan.duration} Days Lock`,
-        lockPeriod: plan.lockPeriod || plan.duration || 360,
-        bonusPercent: plan.monthlyRoiMin || 6,
-        totalReturn: plan.totalRoi || 0,
-      });
     } else {
       // Use plan min if it's higher than global minimum, otherwise use global minimum
       const initialAmount = plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT;
       setAmount(initialAmount);
-      // Default to 360 Days Lock (+6% monthly)
-      setSelectedStakePlan(fixedStakePlans[2]);
     }
-  }, [plan]);
+  }, [plan, isStakingPlan]);
 
   const USDT_ADDRESS = import.meta.env.VITE_USDT_ADDRESS || "0x55d398326f99059fF775485246999027B3197955";
   const USDT_ABI = [
@@ -230,15 +213,15 @@ const InvestmentModal = ({ plan, onClose }) => {
         // Prepare data for backend
         const backendData = {
           packageId: !plan.isPlan ? plan._id : null,
-          planId: plan.isPlan ? plan._id : null,
+          planId: plan._id,
           txnHash: tx.hash,
           amount,
           toWalletAddress: recipientAddress,
           fromWalletAddress: userAddress,
-          // Staking fields
-          isStaked: selectedStakePlan?.lockPeriod > 0,
-          stakeLockPeriod: selectedStakePlan?.lockPeriod || 0,
-          stakeBonusPercent: selectedStakePlan?.bonusPercent || 0,
+          // Staking fields - strictly true only for STAKING planType
+          isStaked: Boolean(isStakingPlan),
+          stakeLockPeriod: isStakingPlan ? Number(plan.lockPeriod || plan.duration || 360) : 0,
+          stakeBonusPercent: isStakingPlan ? Number(plan.monthlyRoiMin || 6) : 0,
         };
 
         console.log("📤 [Frontend] Sending payment details to backend API 'sendPaymentDetail'...", backendData);
@@ -294,7 +277,6 @@ const InvestmentModal = ({ plan, onClose }) => {
 
   if (!plan) return null;
 
-  const isStakingPlan = plan?.planType === "STAKING";
   // Calculate the actual minimum (plan min or global minimum, whichever is higher)
   const actualMinimum = isStakingPlan ? 10 : (plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT);
   const numberAmount = Number(amount);
@@ -392,46 +374,46 @@ const InvestmentModal = ({ plan, onClose }) => {
             )}
           </div>
 
-          {/* Fixed Stake Period Info or Optional Dropdown */}
+          {/* Plan Info Card: Staking vs Trading */}
           {isStakingPlan ? (
             <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-1">
-              <p className="text-xs text-amber-300 font-semibold">
-                🔒 Lock Period: {plan.lockPeriod || plan.duration} Days
-              </p>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-amber-300 font-semibold flex items-center gap-1.5">
+                  <i className="fa-solid fa-lock text-amber-400"></i>
+                  Fixed Staking Yield Plan
+                </span>
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
+                  {plan.lockPeriod || plan.duration} Days Lock
+                </span>
+              </div>
               <p className="text-xs text-emerald-300">
                 💰 Monthly Staking Yield:{" "}
-                {plan.monthlyRoiMin
-                  ? `${plan.monthlyRoiMin}% – ${plan.monthlyRoiMax}% / month`
-                  : `${plan.dailyRoi}% daily`}
+                <strong>
+                  {plan.monthlyRoiMin
+                    ? `${plan.monthlyRoiMin}% – ${plan.monthlyRoiMax}% / month`
+                    : `${plan.dailyRoi}% daily`}
+                </strong>
               </p>
             </div>
           ) : (
-            <div>
-              <label className="text-sm text-slate-400 mb-2 block">
-                Staking Period (Optional)
-              </label>
-              <select
-                value={selectedStakePlan ? JSON.stringify(selectedStakePlan) : ""}
-                onChange={(e) => setSelectedStakePlan(JSON.parse(e.target.value))}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg py-3 px-4 text-white text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
-                disabled={isLoading}
-              >
-                {fixedStakePlans.map((sp, index) => (
-                  <option key={index} value={JSON.stringify(sp)}>
-                    {sp.label}
-                  </option>
-                ))}
-              </select>
-              {selectedStakePlan && selectedStakePlan.lockPeriod > 0 && (
-                <div className="mt-2 p-2 bg-blue-900/20 border border-blue-500/30 rounded-lg">
-                  <p className="text-xs text-blue-300">
-                    🔒 <strong>Lock Bonus:</strong> +{selectedStakePlan.bonusPercent}% monthly for {selectedStakePlan.lockPeriod} days
-                  </p>
-                  <p className="text-xs text-blue-400 mt-1">
-                    💰 <strong>Total Return:</strong> ~{selectedStakePlan.totalReturn}% over lock period
-                  </p>
-                </div>
-              )}
+            <div className="p-3.5 bg-blue-500/10 border border-blue-500/30 rounded-xl space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-blue-300 font-semibold flex items-center gap-1.5">
+                  <i className="fa-solid fa-chart-line text-blue-400"></i>
+                  Trading Income Plan
+                </span>
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-bold border border-blue-500/30">
+                  Flexible Trading
+                </span>
+              </div>
+              <p className="text-xs text-emerald-300">
+                💰 Monthly Trading Income:{" "}
+                <strong>
+                  {plan.monthlyRoiMin
+                    ? `${plan.monthlyRoiMin}%${plan.monthlyRoiMax && plan.monthlyRoiMax !== plan.monthlyRoiMin ? ` – ${plan.monthlyRoiMax}%` : ""} / month`
+                    : `${plan.dailyRoi}% daily`}
+                </strong>
+              </p>
             </div>
           )}
 
@@ -447,12 +429,8 @@ const InvestmentModal = ({ plan, onClose }) => {
                 <strong className="text-amber-300">locked for {plan.lockPeriod || plan.duration} days</strong>{" "}
                 and staking income will be distributed daily.
               </>
-            ) : selectedStakePlan && selectedStakePlan.lockPeriod > 0 ? (
-              <>
-                {" "}Your funds will be <strong>locked for {selectedStakePlan.lockPeriod} days</strong> and you&apos;ll receive <strong>flexible trading ROI + {selectedStakePlan.bonusPercent}% monthly staking bonus</strong>.
-              </>
             ) : (
-              <> Returns are calculated based on flexible trading ROI only.</>
+              <> Returns are calculated based on monthly trading income.</>
             )}
           </div>
 
