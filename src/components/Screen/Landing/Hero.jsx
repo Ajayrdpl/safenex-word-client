@@ -75,21 +75,31 @@ const Hero = () => {
             USDT Based Investment Plan • Invest • Earn • Grow
           </p>
 
-          <p className="mt-6 text-2xl sm:text-3xl md:text-4xl leading-tight">
+          <p className="mt-6 text-2xl sm:text-3xl md:text-4xl leading-tight font-bold">
             Next-Generation <br />
-            <span className="text-white/80">BNB Chain Investment Platform</span>
+            <span className="bg-gradient-to-r from-blue-300 via-cyan-200 to-emerald-300 bg-clip-text text-transparent">
+              Decentralized &amp; Secure AI-Trading Protocol
+            </span>
           </p>
 
-          <p className="mt-5 text-sm sm:text-base md:text-lg text-white/60 max-w-2xl mx-auto">
-            Safenex World connects you with Blockchain &amp; AI technology on BNB Chain (BEP-20) —
-            where your USDT investment is traded in the global market for secure, transparent growth.
+          <p className="mt-5 text-sm sm:text-base md:text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
+            Safenex World connects you with Audited Smart Contracts &amp; Advanced AI Algorithmic Trading on BNB Smart Chain (BEP-20) —
+            where your USDT is deployed in global financial markets with 100% on-chain transparency and institutional-grade security.
           </p>
 
           <div className="mt-7 flex flex-wrap justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-white/80">
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 sm:px-4 py-1.5">Secure Investment</span>
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 sm:px-4 py-1.5">Attractive Returns</span>
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 sm:px-4 py-1.5">Instant Transactions</span>
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 sm:px-4 py-1.5">Trusted Platform</span>
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 px-3 sm:px-4 py-1.5 flex items-center gap-1.5 font-medium">
+              ✓ Smart Contract Secured
+            </span>
+            <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 px-3 sm:px-4 py-1.5 flex items-center gap-1.5 font-medium">
+              ✓ AI-Powered Trading
+            </span>
+            <span className="rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 px-3 sm:px-4 py-1.5 flex items-center gap-1.5 font-medium">
+              ✓ Instant BEP-20 Payouts
+            </span>
+            <span className="rounded-full border border-blue-500/30 bg-blue-500/10 text-blue-300 px-3 sm:px-4 py-1.5 flex items-center gap-1.5 font-medium">
+              ✓ 100% On-Chain Transparent
+            </span>
           </div>
 
           <div className="mt-9 flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
