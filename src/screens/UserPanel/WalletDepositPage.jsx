@@ -53,7 +53,7 @@ const WalletDepositPage = () => {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="relative bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 border border-blue-800/30 rounded-3xl p-8 shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 overflow-hidden">
+      <div className="relative bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 border border-blue-800/30 rounded-3xl p-4 sm:p-8 shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 overflow-hidden">
         
         {/* Background Pattern */}
         <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 via-transparent to-cyan-600/5"></div>
@@ -66,10 +66,10 @@ const WalletDepositPage = () => {
               <ArrowUpRight className="w-8 h-8 text-green-400" />
             </div>
             <div>
-              <h2 className="text-3xl font-bold text-white mb-1">
+              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-1">
                 Wallet Deposit
               </h2>
-              <p className="text-slate-400">Add funds to your investment wallet</p>
+              <p className="text-xs sm:text-sm text-slate-400">Add funds to your investment wallet</p>
             </div>
           </div>
         </div>
@@ -93,7 +93,7 @@ const WalletDepositPage = () => {
             <DollarSign className="w-4 h-4 text-green-400" />
             Quick Select Amount
           </label>
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
             {quickAmounts.map((value) => (
               <button
                 key={value}

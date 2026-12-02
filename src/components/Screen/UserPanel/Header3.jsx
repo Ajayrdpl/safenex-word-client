@@ -110,11 +110,12 @@ const Header3 = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="flex mb-2 items-center justify-between gap-4 sm:gap-6 py-4 px-4 sm:px-6 border-b border-light bg-card">
-      <div className="flex items-center gap-4">
+    <header className="flex mb-2 items-center justify-between gap-2 sm:gap-6 py-3 px-3 sm:py-4 sm:px-6 border-b border-light bg-card">
+      <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={onMenuClick}
-          className="lg:hidden text-muted hover:text-primary text-2xl"
+          className="lg:hidden text-muted hover:text-primary text-2xl p-1.5 rounded-lg hover:bg-white/5 cursor-pointer"
+          aria-label="Open menu"
         >
           <i className="fa-solid fa-bars"></i>
         </button>
@@ -128,10 +129,7 @@ const Header3 = ({ onMenuClick }) => {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 sm:gap-4">
-        <button className="lg:hidden text-muted hover:text-primary text-xl">
-          <i className="fa-solid fa-search"></i>
-        </button>
+      <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
         
         {/* Social Media Icons */}
         <div className="hidden md:flex items-center gap-2">
@@ -180,7 +178,7 @@ const Header3 = ({ onMenuClick }) => {
 
           <div
             ref={profileMenuRef}
-            className={`absolute z-50 right-0 mt-2 w-64 origin-top-right bg-card backdrop-blur-lg border border-light rounded-xl shadow-large ${isProfileMenuOpen
+            className={`absolute z-50 right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] origin-top-right bg-card backdrop-blur-lg border border-light rounded-xl shadow-large ${isProfileMenuOpen
                 ? "opacity-100 scale-100"
                 : "opacity-0 scale-95 pointer-events-none"
               } transition-all duration-200`}

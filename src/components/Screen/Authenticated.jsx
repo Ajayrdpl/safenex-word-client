@@ -52,6 +52,8 @@ import DepositCardPage from "../../screens/UserPanel/DepositCardPage";
 import ManagePackage from "../../screens/AdminPanel/ManagePackages";
 import ManageStakingPlans from "../../screens/AdminPanel/ManageStakingPlans";
 import StakingUnlockApprovals from "../../screens/AdminPanel/StakingUnlockApprovals";
+import RoyaltyClubIncome from "../../screens/UserPanel/RoyaltyClubIncome";
+import RoyaltyClubManagement from "../../screens/AdminPanel/RoyaltyClubManagement";
 import StakingPlans from "../../screens/UserPanel/StakingPlans";
 import UserStakingIncomeHistory from "../../screens/UserPanel/UserStakingIncomeHistory";
 import AdminStakingIncomeHistory from "../../screens/AdminPanel/AdminStakingIncomeHistory";
@@ -261,6 +263,10 @@ const Authenticated = () => {
               path={AuthenticatedUserRouters.STAKING_INCOME_HISTORY}
               element={<UserStakingIncomeHistory />}
             />
+            <Route
+              path={AuthenticatedUserRouters.ROYALTY_CLUB_INCOME}
+              element={<RoyaltyClubIncome />}
+            />
           </Route>
 
           <Route
@@ -358,6 +364,10 @@ const Authenticated = () => {
             <Route
               path={AuthenticatedAdminRouters.STAKING_INCOME_HISTORY}
               element={<AdminStakingIncomeHistory />}
+            />
+            <Route
+              path={AuthenticatedAdminRouters.ROYALTY_CLUB_INCOME}
+              element={<RoyaltyClubManagement />}
             />
             <Route
               path={AuthenticatedAdminRouters.ADD_FUND}

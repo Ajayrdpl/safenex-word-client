@@ -9,11 +9,11 @@ import Footer1 from '../components/UI/Footer1'
 const LandingLayout = ({inner}) => {
     
   return (
-    <div className='bg-[var(--bg)] min-h-screen'>
+    <div className='bg-[var(--bg)] min-h-screen overflow-x-hidden'>
       {/* <Maintain /> */}
         {/* <Header /> */}
         <Header1 />
-        <div className='md:py-6 py-3 mx-auto overflow-hidden'>
+        <div className='mx-auto overflow-x-hidden'>
           {inner}
         </div>
         {/* <Footer /> */}

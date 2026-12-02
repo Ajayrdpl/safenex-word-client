@@ -14,9 +14,9 @@ const ServerSideTable = ({
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className="bg-slate-800/40 backdrop-blur-lg border border-slate-700/50 rounded-2xl p-6">
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
-        <h2 className="text-xl font-semibold text-white">{title}</h2>
+    <div className="bg-slate-800/40 backdrop-blur-lg border border-slate-700/50 rounded-2xl p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-3 sm:gap-4">
+        <h2 className="text-lg sm:text-xl font-semibold text-white">{title}</h2>
       </div>
 
       <div className="overflow-x-auto">

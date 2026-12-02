@@ -28,31 +28,37 @@ const WalletOptionModal = ({ show, hide, connectWallet }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-4">
-      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#020617] rounded-2xl shadow-2xl p-4 sm:p-6 border border-green-500/20">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#070614] rounded-3xl shadow-[0_0_50px_rgba(124,58,237,0.3)] p-4 sm:p-6 border border-violet-500/35">
 
         {/* Close */}
         <button
           onClick={hide}
-          className="absolute top-4 right-4 text-gray-400 hover:text-red-500 text-2xl"
+          className="absolute top-4 right-4 text-slate-400 hover:text-amber-300 text-2xl transition cursor-pointer"
         >
           <CgClose />
         </button>
 
         {/* Info Banner */}
-        <div className="mb-6 rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 flex items-start gap-3">
-          <Wallet className="w-5 h-5 text-green-400 mt-0.5" />
-          <p className="text-xs text-green-300 leading-relaxed">
-            <span className="font-semibold text-green-400">Wallet System</span>{" "}
-            <br />
-            <span className="text-green-400 font-medium">
-              Popular DApps Wallet
+        <div className="mb-6 rounded-2xl border border-cyan-400/25 bg-gradient-to-r from-violet-950/60 to-cyan-950/40 px-4 py-3 flex items-center gap-3">
+          <img
+            src="/safepal-coin.jpeg"
+            alt="SafePal Coin"
+            className="w-9 h-9 rounded-full object-cover border border-violet-400/50 shadow-[0_0_12px_rgba(139,92,246,0.5)] shrink-0"
+          />
+          <p className="text-xs text-slate-300 leading-relaxed">
+            <span className="font-semibold text-amber-300 flex items-center gap-1.5">
+              <Wallet className="w-3.5 h-3.5 text-cyan-400" />
+              Safenex Web3 Wallet Connect
+            </span>
+            <span className="text-cyan-300/90 font-medium">
+              BNB Smart Chain (BEP-20) • SafePal &amp; DApps Supported
             </span>
           </p>
         </div>
 
         {/* Title */}
-        <h2 className="text-xl font-bold text-center text-white mb-5">
+        <h2 className="text-xl font-bold text-center bg-gradient-to-r from-amber-300 via-white to-cyan-300 bg-clip-text text-transparent mb-5">
           Choose Wallet
         </h2>
 
@@ -62,27 +68,33 @@ const WalletOptionModal = ({ show, hide, connectWallet }) => {
             <button
               key={option.key}
               onClick={() => selectHandler(option.key)}
-              className="flex items-center gap-3 p-3 rounded-xl
-              border border-gray-700/60
-              hover:border-green-500/60
-              hover:bg-green-500/5
-              transition-all duration-200"
+              className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition-all duration-200 cursor-pointer ${option.key === "safepal"
+                  ? "border-violet-400/50 bg-violet-500/10 hover:border-amber-400/70 hover:bg-violet-500/20 shadow-[0_0_18px_rgba(124,58,237,0.2)]"
+                  : "border-slate-700/60 bg-white/[0.02] hover:border-cyan-400/60 hover:bg-cyan-500/10"
+                }`}
             >
-              <img
-                src={option.icon}
-                alt={option.name}
-                className="w-8 h-8 object-contain"
-              />
-              <span className="text-gray-200 text-sm font-medium">
-                {option.name}
-              </span>
+              <div className="flex items-center gap-3">
+                <img
+                  src={option.icon}
+                  alt={option.name}
+                  className="w-8 h-8 object-contain rounded-lg"
+                />
+                <span className="text-gray-200 text-sm font-medium">
+                  {option.name}
+                </span>
+              </div>
+              {option.key === "safepal" && (
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                  Featured
+                </span>
+              )}
             </button>
           ))}
         </div>
 
         {/* Footer */}
-        <p className="mt-5 text-center text-xs text-gray-400">
-          Secure wallet connection
+        <p className="mt-5 text-center text-xs text-slate-400">
+          Encrypted &amp; secure non-custodial wallet connection
         </p>
       </div>
     </div>

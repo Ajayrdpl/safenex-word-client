@@ -67,18 +67,40 @@ const JoinMovement = () => {
           </p>
 
           {/* CTA */}
-          <Link
-            to="/register"
-            className="
-            group inline-flex items-center gap-3
-            rounded-full border border-purple-400/40
-            px-7 py-3 text-sm font-medium
-            hover:bg-purple-500/10 transition
-          "
-          >
-            Get Started Now
-            <span className="group-hover:translate-x-1 transition">↗</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-4 mb-8">
+            <Link
+              to="/register"
+              className="
+              group inline-flex items-center gap-3
+              rounded-full border border-purple-400/40
+              px-7 py-3 text-sm font-medium
+              hover:bg-purple-500/10 transition
+            "
+            >
+              Get Started Now
+              <span className="group-hover:translate-x-1 transition">↗</span>
+            </Link>
+          </div>
+
+          {/* SAFEPAL COIN SHOWCASE CARD */}
+          <div className="inline-flex items-center gap-4 rounded-2xl border border-purple-500/30 bg-gradient-to-r from-[#170f2e]/90 to-[#0e0a1a]/90 p-3.5 pr-5 shadow-[0_0_35px_rgba(139,92,246,0.2)] max-w-md">
+            <img
+              src="/safepal-coin.jpeg"
+              alt="SafePal Coin"
+              className="w-16 h-16 rounded-xl object-cover border border-purple-400/50 shadow-[0_0_20px_rgba(168,85,247,0.45)] shrink-0"
+            />
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-purple-200">SafePal Coin (SFP / SFNX)</span>
+                <span className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">
+                  BEP-20
+                </span>
+              </div>
+              <p className="text-xs text-white/60 mt-1 leading-relaxed">
+                Official utility & reward coin powering Safenex World payouts on BNB Chain.
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* RIGHT FAQ CARDS */}

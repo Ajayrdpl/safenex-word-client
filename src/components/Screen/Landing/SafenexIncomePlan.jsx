@@ -85,10 +85,19 @@ const achievementRewards = [
   { reward: "$10,000", payout: "$1,000 × 10", target: "$200,000" },
   { reward: "$25,000", payout: "$2,500 × 10", target: "$500,000" },
   { reward: "$50,000", payout: "$5,000 × 10", target: "$1,000,000" },
+  { reward: "$50,000", payout: "$5,000 × 10", target: "$10,000,000" },
   { reward: "$100,000", payout: "$10,000 × 10", target: "$16,000,000" },
   { reward: "$200,000", payout: "$20,000 × 10", target: "$36,000,000" },
   { reward: "$500,000", payout: "$50,000 × 10", target: "$80,000,000" },
-  { reward: "$1,500,000", payout: "$100,000 × 10", target: "$160,000,000" },
+  { reward: "$1,500,000", payout: "$150,000 × 10", target: "$160,000,000" },
+];
+
+const royaltySlabs = [
+  { business: "$5,000 – $20,000", percent: "2%" },
+  { business: "$20,001 – $50,000", percent: "3%" },
+  { business: "$50,001 – $100,000", percent: "4%" },
+  { business: "$100,001 – $250,000", percent: "5%" },
+  { business: "$250,001+", percent: "6% (Max)" },
 ];
 
 const tabs = [
@@ -96,6 +105,7 @@ const tabs = [
   { id: "referral", label: "Direct & Level Income" },
   { id: "staking", label: "Fixed Staking" },
   { id: "rewards", label: "Achievement Rewards" },
+  { id: "royalty", label: "Royalty Club" },
 ];
 
 const SafenexIncomePlan = () => {
@@ -160,11 +170,10 @@ const SafenexIncomePlan = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`rounded-full px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer ${
-                activeTab === tab.id
-                  ? "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-slate-950 shadow-[0_0_25px_rgba(245,158,11,0.4)]"
-                  : "border border-white/15 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white"
-              }`}
+              className={`rounded-full px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer ${activeTab === tab.id
+                ? "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-slate-950 shadow-[0_0_25px_rgba(245,158,11,0.4)]"
+                : "border border-white/15 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white"
+                }`}
             >
               {tab.label}
             </button>
@@ -236,10 +245,13 @@ const SafenexIncomePlan = () => {
 
               {/* 10-Level Income */}
               <div>
-                <h3 className="text-xl font-bold text-purple-300 mb-4">
-                  10-Level Income Breakdown
+                <h3 className="text-xl font-bold text-purple-300 mb-2">
+                  10-Level Trading Income Breakdown
                 </h3>
-                <div className="grid grid-cols-2 gap-3">
+                <p className="text-xs text-amber-300/90 mb-4">
+                  Unlock Level N with 1 direct active user per level (earned daily on team Trading Income).
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                   {levelIncome.map((lvl) => (
                     <div
                       key={lvl.level}
@@ -268,26 +280,28 @@ const SafenexIncomePlan = () => {
                   Stake once to earn steady monthly staking income (5% – 13%). Locked principal unlocks after duration completion with Admin approval.
                 </p>
               </div>
-              <div className="max-w-4xl mx-auto overflow-hidden rounded-2xl border border-white/10">
-                <div className="grid grid-cols-3 bg-white/10 px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-blue-300">
-                  <div>Lock Period</div>
-                  <div className="text-center">Monthly Staking Income</div>
-                  <div className="text-right">Total Return (Approx.)</div>
-                </div>
-                {stakingPlans.map((plan, idx) => (
-                  <div
-                    key={idx}
-                    className="grid grid-cols-3 items-center border-t border-white/10 px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-base hover:bg-white/5 transition-colors"
-                  >
-                    <div className="font-medium text-white">{plan.period}</div>
-                    <div className="text-center text-emerald-300 font-semibold">
-                      {plan.monthly}
-                    </div>
-                    <div className="text-right text-amber-300 font-bold">
-                      {plan.total}
-                    </div>
+              <div className="max-w-4xl mx-auto overflow-x-auto rounded-2xl border border-white/10">
+                <div className="min-w-[340px]">
+                  <div className="grid grid-cols-3 bg-white/10 px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-blue-300">
+                    <div>Lock Period</div>
+                    <div className="text-center">Monthly Income</div>
+                    <div className="text-right">Total Return</div>
                   </div>
-                ))}
+                  {stakingPlans.map((plan, idx) => (
+                    <div
+                      key={idx}
+                      className="grid grid-cols-3 items-center border-t border-white/10 px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-base hover:bg-white/5 transition-colors"
+                    >
+                      <div className="font-medium text-white">{plan.period}</div>
+                      <div className="text-center text-emerald-300 font-semibold">
+                        {plan.monthly}
+                      </div>
+                      <div className="text-right text-amber-300 font-bold">
+                        {plan.total}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -335,6 +349,36 @@ const SafenexIncomePlan = () => {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "royalty" && (
+            <div>
+              <div className="text-center mb-6 sm:mb-8">
+                <h3 className="text-xl sm:text-3xl font-bold text-amber-300">
+                  Royalty Club Income
+                </h3>
+                <p className="text-xs sm:text-sm text-white/65 mt-2">
+                  Monthly Closing on Fresh Team Business — only new monthly team business counts each month.
+                </p>
+              </div>
+              <div className="max-w-3xl mx-auto overflow-hidden rounded-2xl border border-white/10">
+                <div className="grid grid-cols-2 bg-white/10 px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-amber-300">
+                  <div>Team Monthly Business</div>
+                  <div className="text-right">Income %</div>
+                </div>
+                {royaltySlabs.map((slab, idx) => (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-2 items-center border-t border-white/10 px-4 sm:px-6 py-3.5 text-xs sm:text-base hover:bg-white/5 transition-colors"
+                  >
+                    <div className="font-bold text-white">{slab.business}</div>
+                    <div className="text-right font-extrabold text-emerald-300">
+                      {slab.percent}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}

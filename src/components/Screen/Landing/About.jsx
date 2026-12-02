@@ -55,8 +55,25 @@ const AboutSafenexWorld = () => {
             financial freedom.
           </p>
 
+          {/* SafePal Coin Highlight Badge */}
+          <div className="mt-7 inline-flex items-center gap-3.5 rounded-2xl border border-purple-400/25 bg-purple-950/30 px-4 py-2.5 shadow-[0_0_25px_rgba(139,92,246,0.18)]">
+            <img
+              src="/safepal-coin.jpeg"
+              alt="SafePal Coin"
+              className="w-11 h-11 rounded-full object-cover border border-purple-400/50 shadow-[0_0_15px_rgba(168,85,247,0.45)]"
+            />
+            <div className="text-left">
+              <p className="text-xs font-semibold uppercase tracking-wider text-purple-300">
+                SafePal Token Ecosystem
+              </p>
+              <p className="text-xs text-white/70">
+                SFNX / SFP Token • $1 Valuation • 1B Supply
+              </p>
+            </div>
+          </div>
+
           {/* Divider */}
-          <div className="mt-10 mx-auto lg:mx-0 h-px w-24 sm:w-32 bg-gradient-to-r from-amber-400 to-blue-500" />
+          <div className="mt-8 mx-auto lg:mx-0 h-px w-24 sm:w-32 bg-gradient-to-r from-amber-400 to-blue-500" />
         </div>
 
         {/* LEFT : PLATFORM PILLARS / HIGHLIGHTS (SECOND ON MOBILE) */}

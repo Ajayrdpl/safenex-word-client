@@ -481,6 +481,15 @@ const Sidebar = ({ isOpen, onClose }) => {
                   setOpenDropdown(null); // close all dropdowns on link click
                 }}
               />
+              <NavLink
+                to={AuthenticatedUserRouters.ROYALTY_CLUB_INCOME}
+                icon="fa-solid fa-crown"
+                text="Royalty Club Income"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null);
+                }}
+              />
             </SidebarDropdown>
             <SidebarDropdown
               id="manage-support"
@@ -706,6 +715,15 @@ const Sidebar = ({ isOpen, onClose }) => {
                 onClose={() => {
                   onClose();
                   setOpenDropdown(null); // close all dropdowns on link click
+                }}
+              />
+              <NavLink
+                to={AuthenticatedAdminRouters.ROYALTY_CLUB_INCOME}
+                icon="fa-solid fa-crown"
+                text="Royalty Club Income"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null);
                 }}
               />
             </SidebarDropdown>

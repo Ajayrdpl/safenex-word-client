@@ -2,24 +2,24 @@ import { Link } from "react-router-dom";
 
 const Hero = () => {
   return (
-    <section className="hero relative min-h-screen  bg-black overflow-hidden text-white">
+    <section className="hero relative min-h-screen bg-[#050510] overflow-hidden text-white">
 
-      {/* Ambient background */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#6366f1_0%,transparent_55%)] opacity-30" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,#7c3aed_0%,transparent_60%)] opacity-20" />
+      {/* Ambient background (SafePal Cosmic Violet + Safenex Electric Cyan) */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#7c3aed_0%,transparent_55%)] opacity-30" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,#0284c7_0%,transparent_60%)] opacity-25" />
 
       {/* ───────── EXTRA ANIMATED ELEMENTS ───────── */}
       <div className="pointer-events-none absolute inset-0">
 
         {/* OUTER ORBIT RING */}
         <div
-          className="absolute top-1/2 left-1/2 h-[580px] w-[580px] rounded-full border border-violet-500/20"
+          className="absolute top-1/2 left-1/2 h-[330px] w-[330px] sm:h-[580px] sm:w-[580px] rounded-full border border-violet-500/20"
           style={{ transform: "translate(-50%, -50%)", animation: "orbit 90s linear infinite" }}
         />
 
         {/* INNER ORBIT RING */}
         <div
-          className="absolute top-1/2 left-1/2 h-[380px] w-[380px] rounded-full border border-indigo-400/20"
+          className="absolute top-1/2 left-1/2 h-[230px] w-[230px] sm:h-[380px] sm:w-[380px] rounded-full border border-indigo-400/20"
           style={{ transform: "translate(-50%, -50%)", animation: "orbitReverse 120s linear infinite" }}
         />
 
@@ -64,20 +64,30 @@ const Hero = () => {
         <div className="absolute top-24 right-20 h-24 w-24 rounded-full bg-blue-600/20 blur-2xl animate-breathSlow" />
       </div>
 
-      {/* ───────── HERO CONTENT (CENTERED) ───────── */}
-      <div className="relative z-10 grid min-h-screen place-items-center px-4 sm:px-6 py-16 sm:py-0 text-center">
-        <div className="max-w-4xl w-full sm:-translate-y-6" style={{ animation: "heroReveal 1.2s ease-out forwards" }}>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-amber-300 via-yellow-400 to-blue-400 bg-clip-text text-transparent drop-shadow-[0_0_40px_rgba(245,158,11,0.5)]">
+      {/* ───────── HERO CONTENT (CENTERED WITH NAVBAR SAFE OFFSET) ───────── */}
+      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 sm:px-6 pt-28 pb-14 sm:pt-32 sm:pb-16 text-center">
+        <div className="max-w-4xl w-full" style={{ animation: "heroReveal 1.2s ease-out forwards" }}>
+          {/* SAFEPAL COIN VISUAL EMBLEM */}
+          <div className="relative mx-auto mb-5 w-20 h-20 sm:w-28 sm:h-28 flex items-center justify-center">
+            <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-purple-600/40 via-violet-500/30 to-amber-400/30 blur-lg animate-pulse" />
+            <img
+              src="/safepal-coin.jpeg"
+              alt="SafePal Coin (SFP / SFNX)"
+              className="relative w-full h-full rounded-full object-cover border-2 border-purple-400/60 shadow-[0_0_45px_rgba(139,92,246,0.65)] animate-[floatCoin_6s_ease-in-out_infinite]"
+            />
+          </div>
+
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-amber-300 via-white to-cyan-400 bg-clip-text text-transparent drop-shadow-[0_0_40px_rgba(56,189,248,0.45)]">
            Safenex World
           </h1>
 
-          <p className="mt-4 inline-flex items-center justify-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 sm:px-4 py-1.5 text-[11px] sm:text-sm font-semibold tracking-wider text-amber-300 uppercase">
-            USDT Based Investment Plan • Invest • Earn • Grow
+          <p className="mt-4 inline-flex items-center justify-center gap-2 rounded-full border border-violet-400/35 bg-violet-500/15 px-3 sm:px-4 py-1.5 text-[11px] sm:text-sm font-semibold tracking-wider text-amber-300 uppercase">
+            USDT &amp; SafePal Coin (SFP) Ecosystem • Invest • Earn • Grow
           </p>
 
           <p className="mt-6 text-2xl sm:text-3xl md:text-4xl leading-tight font-bold">
             Next-Generation <br />
-            <span className="bg-gradient-to-r from-blue-300 via-cyan-200 to-emerald-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-cyan-300 via-sky-300 to-violet-400 bg-clip-text text-transparent">
               Decentralized &amp; Secure AI-Trading Protocol
             </span>
           </p>
@@ -105,12 +115,12 @@ const Hero = () => {
           <div className="mt-9 flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
             <Link
               to={"/register"}
-              className="w-full sm:w-auto rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-slate-950 font-bold px-8 py-3 shadow-[0_0_30px_rgba(245,158,11,0.6)] hover:scale-105 transition-all duration-300">
+              className="w-full sm:w-auto rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-bold px-9 py-3.5 shadow-[0_0_30px_rgba(245,158,11,0.55)] hover:scale-105 transition-all duration-300">
               Sign Up
             </Link>
             <Link
              to={"/login"}
-              className="w-full sm:w-auto rounded-full border border-white/30 px-8 py-3 hover:bg-white/10 transition-all duration-300">
+              className="w-full sm:w-auto rounded-full bg-gradient-to-r from-[#7C3AED] via-[#2563EB] to-[#06B6D4] border border-cyan-300/45 text-white font-semibold px-9 py-3.5 shadow-[0_0_28px_rgba(124,58,237,0.5)] hover:brightness-110 hover:scale-105 transition-all duration-300">
               Login
             </Link>
           </div>
@@ -129,6 +139,7 @@ const Hero = () => {
         @keyframes streak { to { transform: translateY(-100%); } }
         @keyframes breath { 50% { transform: scale(1.3); opacity: 1; } }
         @keyframes breathSlow { 50% { transform: scale(1.2); opacity: 1; } }
+        @keyframes floatCoin { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
 
         .orbit-dot {
           position: absolute;

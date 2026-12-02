@@ -70,14 +70,14 @@ const AdminLogin = () => {
     >
       {/* Background Glows */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-emerald-500/10 blur-3xl rounded-full animate-pulse"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-lime-500/10 blur-3xl rounded-full animate-pulse delay-1000"></div>
+        <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-violet-600/15 blur-3xl rounded-full animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/15 blur-3xl rounded-full animate-pulse delay-1000"></div>
       </div>
 
       <div className="relative z-10 w-full max-w-6xl flex items-center justify-between gap-14 px-4 sm:px-6 py-8">
         {/* Left Login Card */}
         <div className="w-full max-w-md mx-auto">
-          <div className="bg-slate-900/70 backdrop-blur-2xl border border-amber-500/20 rounded-3xl p-6 sm:p-10 shadow-[0_0_60px_rgba(255,184,0,0.12)]">
+          <div className="bg-[#0B0A1D]/85 backdrop-blur-2xl border border-violet-500/30 rounded-3xl p-6 sm:p-10 shadow-[0_0_60px_rgba(124,58,237,0.18)]">
             {/* Logo */}
             <div className="flex justify-center mb-6">
               <div className="flex items-center justify-center px-4 py-2 rounded-2xl bg-white/[0.05] backdrop-blur-md border border-amber-400/25 shadow-[0_0_20px_rgba(255,184,0,0.12)]">
@@ -117,7 +117,7 @@ const AdminLogin = () => {
                   <input
                     type="email"
                     placeholder="admin@example.com"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl py-3.5 pl-12 pr-4 placeholder:text-slate-500 focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition"
+                    className="w-full bg-[#050510] border border-slate-700 rounded-xl py-3.5 pl-12 pr-4 placeholder:text-slate-500 focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition"
                     value={payload.email}
                     onChange={(e) => handleChange(e, "email")}
                     required
@@ -135,7 +135,7 @@ const AdminLogin = () => {
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter password"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl py-3.5 pl-12 pr-14 placeholder:text-slate-500 focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition"
+                    className="w-full bg-[#050510] border border-slate-700 rounded-xl py-3.5 pl-12 pr-14 placeholder:text-slate-500 focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition"
                     value={payload.password}
                     onChange={(e) => handleChange(e, "password")}
                     required
@@ -143,7 +143,7 @@ const AdminLogin = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-emerald-300 transition"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-amber-300 transition"
                   >
                     {showPassword ? "Hide" : "Show"}
                   </button>
@@ -155,12 +155,12 @@ const AdminLogin = () => {
                 type="submit"
                 className="
                   group w-full flex items-center justify-center gap-2 py-4 rounded-xl font-bold text-lg
-                  bg-gradient-to-r from-emerald-500 via-green-500 to-lime-500
-                  text-slate-900
-                  hover:shadow-[0_0_40px_rgba(16,185,129,0.6)]
+                  bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500
+                  text-white border border-cyan-300/40
+                  hover:shadow-[0_0_35px_rgba(124,58,237,0.6),0_0_20px_rgba(56,189,248,0.4)]
                   hover:brightness-110
                   transition-all duration-300
-                  active:scale-95
+                  active:scale-95 cursor-pointer
                 "
               >
                 Sign In
@@ -183,7 +183,7 @@ const AdminLogin = () => {
         {/* Right Side Illustration */}
         <div className="hidden lg:flex flex-col items-center w-1/2 space-y-8">
           <div className="relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-lime-500 blur-3xl opacity-20 rounded-full animate-pulse"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-violet-600 via-cyan-500 to-amber-400 blur-3xl opacity-25 rounded-full animate-pulse"></div>
             <img
               src={MainContent.appLogo}
               alt={`${MainContent.appName} Logo`}

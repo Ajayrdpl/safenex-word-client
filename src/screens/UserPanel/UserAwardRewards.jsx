@@ -8,6 +8,7 @@ const fallbackTiers = [
   { name: "Gold Reward", rewardAmount: 10000, monthlyInstallment: 1000, teamBusinessTarget: 200000 },
   { name: "Platinum Reward", rewardAmount: 25000, monthlyInstallment: 2500, teamBusinessTarget: 500000 },
   { name: "Diamond Reward", rewardAmount: 50000, monthlyInstallment: 5000, teamBusinessTarget: 1000000 },
+  { name: "Crown Diamond Reward", rewardAmount: 50000, monthlyInstallment: 5000, teamBusinessTarget: 10000000 },
   { name: "Emerald Reward", rewardAmount: 100000, monthlyInstallment: 10000, teamBusinessTarget: 16000000 },
   { name: "Ruby Reward", rewardAmount: 200000, monthlyInstallment: 20000, teamBusinessTarget: 36000000 },
   { name: "Sapphire Reward", rewardAmount: 500000, monthlyInstallment: 50000, teamBusinessTarget: 80000000 },
@@ -86,7 +87,7 @@ const UserAwardRewards = () => {
                 Achievement Rewards
               </h1>
               <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                Monthly payouts for 10 months based on your N Direct + N Level team business.
+                Monthly payouts for 10 months based on your N Direct + N Level team business (min $10 self &amp; direct investment).
               </p>
             </div>
           </div>

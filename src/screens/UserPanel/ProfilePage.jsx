@@ -39,6 +39,7 @@ const ProfilePage = () => {
   }, []);
 
   const activeUser = fetchedUser || userInfo;
+  const isIdActive = Boolean(activeUser?.active?.isActive);
 
   useEffect(() => {
     const sponsor = activeUser?.sponsor;
@@ -52,10 +53,10 @@ const ProfilePage = () => {
       username: activeUser?.username,
       sponsorId: sponsorId || "Root User (Direct)",
       sponsorUsername: sponsorUsername || (sponsorId ? "Safenex Member" : "Direct Admin"),
-      email: activeUser?.email || "Not Available",
-      mobile: activeUser?.mobile || "Not Available",
-      country: activeUser?.country || "Not Available",
-      countryCode: activeUser?.countryCode || "Not Available",
+      email: activeUser?.email || "",
+      mobile: activeUser?.mobile || "",
+      country: activeUser?.country || "",
+      countryCode: activeUser?.countryCode || "",
       picture:
         activeUser?.picture ||
         "https://api.dicebear.com/8.x/lorelei/svg?seed=Lanre",
@@ -93,7 +94,9 @@ const ProfilePage = () => {
           />
         )}
         {/* {activeTab === 'notifications' && <NotificationsContent notifications={notifications} handleNotificationChange={handleNotificationChange} />} */}
-        {activeTab === "share" && <ShareContent referralLink={referCode} />}
+        {activeTab === "share" && (
+          <ShareContent referralLink={referCode} isIdActive={isIdActive} />
+        )}
       </div>
     </div>
   );
@@ -189,58 +192,36 @@ const ProfileContent = ({ profileData, setProfileData }) => {
             className="w-full bg-slate-900/80 border border-gold/40 rounded-lg py-2.5 px-3 text-hero-primary font-semibold cursor-not-allowed capitalize"
           />
         </div>
-        <div>
-          <label className="text-sm text-slate-400 mb-2 block">
-            Email Address
-          </label>
-          <input
-            type="email"
-            name="email"
-            value={profileData?.email}
-            onChange={handleInputChange}
-            readOnly
-            className="w-full bg-slate-900/80 border border-slate-700 rounded-lg py-2.5 px-3 text-slate-400 cursor-not-allowed"
-          />
-        </div>
-        <div>
-          <label className="text-sm text-slate-400 mb-2 block">
-            Country Code
-          </label>
-          <input
-            type="text"
-            name="countryCode"
-            value={profileData?.countryCode}
-            onChange={handleInputChange}
-            readOnly
-            className="w-full bg-slate-900/80 border border-slate-700 rounded-lg py-2.5 px-3 text-slate-400 cursor-not-allowed"
-          />
-        </div>
-        <div>
-          <label className="text-sm text-slate-400 mb-2 block">
-            Mobile Number
-          </label>
-          <input
-            type="tel"
-            name="mobile"
-            value={profileData?.mobile}
-            onChange={handleInputChange}
-            readOnly
-            className="w-full bg-slate-900/80 border border-slate-700 rounded-lg py-2.5 px-3 text-slate-400 cursor-not-allowed"
-          />
-        </div>
-        <div>
-          <label className="text-sm text-slate-400 mb-2 block">
-            Country Name
-          </label>
-          <input
-            type="text"
-            name="country"
-            value={profileData?.country}
-            onChange={handleInputChange}
-            readOnly
-            className="w-full bg-slate-900/80 border border-slate-700 rounded-lg py-2.5 px-3 text-slate-400 cursor-not-allowed"
-          />
-        </div>
+        {profileData?.email && (
+          <div>
+            <label className="text-sm text-slate-400 mb-2 block">
+              Email Address
+            </label>
+            <input
+              type="email"
+              name="email"
+              value={profileData.email}
+              onChange={handleInputChange}
+              readOnly
+              className="w-full bg-slate-900/80 border border-slate-700 rounded-lg py-2.5 px-3 text-slate-400 cursor-not-allowed"
+            />
+          </div>
+        )}
+        {profileData?.mobile && (
+          <div>
+            <label className="text-sm text-slate-400 mb-2 block">
+              Mobile Number
+            </label>
+            <input
+              type="tel"
+              name="mobile"
+              value={profileData.mobile}
+              onChange={handleInputChange}
+              readOnly
+              className="w-full bg-slate-900/80 border border-slate-700 rounded-lg py-2.5 px-3 text-slate-400 cursor-not-allowed"
+            />
+          </div>
+        )}
         <div>
           <label className="text-sm text-slate-400 mb-2 block">
             Wallet Address
@@ -305,9 +286,23 @@ const SecurityContent = () => (
     </div>
   </div>
 );
-const ShareContent = ({ referralLink }) => {
+const ShareContent = ({ referralLink, isIdActive }) => {
   const [copyText, setCopyText] = useState("Copy");
   const qrRef = useRef(null);
+
+  if (!isIdActive) {
+    return (
+      <div className="text-center py-10 space-y-3">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 text-2xl">
+          <i className="fa-solid fa-lock"></i>
+        </div>
+        <h3 className="text-xl font-bold text-white">Referral Link Locked</h3>
+        <p className="text-sm text-slate-400 max-w-md mx-auto">
+          Activate your ID (minimum $10 investment) to unlock your Referral Code, Referral Link, and QR Code to invite new users.
+        </p>
+      </div>
+    );
+  }
 
   const handleCopy = () => {
     navigator.clipboard.writeText(referralLink);

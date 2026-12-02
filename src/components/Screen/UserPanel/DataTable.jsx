@@ -115,19 +115,20 @@ const DataTable = ({
   };
 
   return (
-    <div className="card hero-glass border border-glass-border rounded-2xl p-6">
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
-        <h2 className="text-xl font-semibold text-hero-primary">{title}</h2>
+    <div className="card hero-glass border border-glass-border rounded-2xl p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-3 sm:gap-4">
+        <h2 className="text-lg sm:text-xl font-semibold text-hero-primary">{title}</h2>
 
         {/* Search + Export Button container */}
-        <div className="flex flex-col md:flex-row items-center gap-2 sm:gap-4">
-          <div className="relative">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 sm:gap-4 w-full sm:w-auto">
+          <div className="relative w-full md:w-auto">
+            <i className="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
             <input
               type="text"
               placeholder="Search table..."
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="w-full sm:w-64 input-field border border-delft-blue rounded-full py-2 pl-10 pr-4 text-hero-primary placeholder-hero-secondary focus:outline-none focus:ring-2 focus:ring-chamoisee"
+              className="w-full sm:w-64 input-field border border-delft-blue rounded-full py-2 pl-9 pr-4 text-hero-primary placeholder-hero-secondary focus:outline-none focus:ring-2 focus:ring-chamoisee"
             />
           </div>
 

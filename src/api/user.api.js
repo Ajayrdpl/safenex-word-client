@@ -650,6 +650,15 @@ export async function getUserStakedInvestments() {
   }
 }
 
+export async function getUserRoyaltyClubStatus() {
+  try {
+    const response = await Axios.get(`${userApi}/royalty-club/status`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+}
+
 export async function getUserProfile() {
   try {
     const response = await Axios.get(`${userApi}/get-user`);

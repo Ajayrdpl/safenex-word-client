@@ -672,3 +672,31 @@ export const approveStakedUnlock = async (transactionId) => {
     return error?.response?.data || { success: false, message: error.message };
   }
 };
+
+export const getAdminRoyaltyHistory = async () => {
+  try {
+    const response = await Axios.get(`${adminApi}/royalty-club/history`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+};
+
+export const getAdminRoyaltyLivePreview = async (month, year) => {
+  try {
+    const params = month && year ? `?month=${month}&year=${year}` : "";
+    const response = await Axios.get(`${adminApi}/royalty-club/live-preview${params}`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+};
+
+export const closeMonthlyRoyaltyAdmin = async (payload) => {
+  try {
+    const response = await Axios.post(`${adminApi}/royalty-club/close-month`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+};

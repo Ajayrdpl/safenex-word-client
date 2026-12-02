@@ -53,14 +53,16 @@ const LevelConditionsTable = ({ directCount }) => {
                     </svg>
                 </div>
                 <div>
-                    <h4 className="text-lg font-bold text-white mb-1">Criteria</h4>
+                    <h4 className="text-lg font-bold text-white mb-1">Trading Level Income Criteria</h4>
                     <ul className="list-disc list-inside text-slate-300 text-sm space-y-1">
                         <li>Self Investment: <span className="text-blue-400 font-bold">$10 Min</span></li>
-                        <li>Referral Investment: <span className="text-purple-400 font-bold">$10 Min</span></li>
+                        <li>Direct Active Referral Investment: <span className="text-purple-400 font-bold">$10 Min</span></li>
+                        <li>Level Income Basis: <span className="text-emerald-400 font-bold">% of Downline&apos;s Daily Trading Income (ROI)</span></li>
+                        <li>Unlock Rule: <span className="text-amber-300 font-bold">Unlock Level N with N direct active users (1 direct per level)</span></li>
                     </ul>
                     {showStatus && (
                         <p className="mt-2 text-xs text-slate-400">
-                            Your direct referrals: <span className="font-bold text-white">{directCount}</span>
+                            Your active direct referrals: <span className="font-bold text-white">{directCount}</span> (Unlocked up to Level {Math.min(directCount, 10)})
                         </p>
                     )}
                 </div>
@@ -115,8 +117,8 @@ const LevelConditionsTable = ({ directCount }) => {
                                         <tr
                                             key={level}
                                             className={`transition-colors ${showStatus && unlocked
-                                                    ? "bg-green-900/10 hover:bg-green-900/20"
-                                                    : "hover:bg-slate-750"
+                                                ? "bg-green-900/10 hover:bg-green-900/20"
+                                                : "hover:bg-slate-750"
                                                 }`}
                                         >
                                             <td className="px-4 py-3 font-medium">

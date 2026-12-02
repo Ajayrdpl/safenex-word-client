@@ -56,9 +56,10 @@ export const ScrollToTop = () => {
 
 export const shareReferralCode = async (referralCode) => {
   const baseUrl = window.location.origin;
-  const shareUrl = `${baseUrl}/register?referralCode=${encodeURIComponent(
-    referralCode
-  )}`;
+  const shareUrl =
+    typeof referralCode === "string" && referralCode.startsWith("http")
+      ? referralCode
+      : `${baseUrl}/register?referral=${encodeURIComponent(referralCode)}`;
 
   const shareData = {
     title: "Invite to Our App",

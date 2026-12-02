@@ -27,6 +27,8 @@ const RegisterPage = () => {
   const { search } = useLocation();
   const [showWalletModal, setShowWalletModal] = useState(false);
   const [sponsorName, setSponsorName] = useState("");
+  const [sponsorActive, setSponsorActive] = useState(false);
+  const [sponsorError, setSponsorError] = useState("");
 
   const [formData, setFormData] = useState({
     referral: "",
@@ -37,11 +39,11 @@ const RegisterPage = () => {
   useEffect(() => {
     if (search) {
       const urlParams = new URLSearchParams(search);
-      const referralCode = urlParams.get('referral') || "";
-      setFormData({
-        ...formData,
+      const referralCode = urlParams.get('referral') || urlParams.get('referralCode') || "";
+      setFormData((prev) => ({
+        ...prev,
         referral: referralCode,
-      });
+      }));
     }
   }, [search]);
 
@@ -50,16 +52,28 @@ const RegisterPage = () => {
       if (formData.referral && formData.referral.length >= 7) {
         try {
           const res = await getSponsorByReferralApi(formData.referral);
-          if (res?.success) {
-            setSponsorName(res?.data?.username);
+          if (res?.success && res?.data?.isActive !== false) {
+            setSponsorName(res?.data?.username || "");
+            setSponsorActive(true);
+            setSponsorError("");
           } else {
-            setSponsorName("Invalid referral code");
+            const msg =
+              res?.response?.data?.message ||
+              res?.message ||
+              "Invalid or inactive referral code";
+            setSponsorName("");
+            setSponsorActive(false);
+            setSponsorError(msg);
           }
         } catch (error) {
-          setSponsorName("Error fetching sponsor");
+          setSponsorName("");
+          setSponsorActive(false);
+          setSponsorError("Error fetching sponsor");
         }
       } else {
         setSponsorName("");
+        setSponsorActive(false);
+        setSponsorError("");
       }
     };
     fetchSponsor();
@@ -93,6 +107,9 @@ const RegisterPage = () => {
 
     if (!formData.referral) {
       validationErrors.referral = "Referral code is required";
+      isValid = false;
+    } else if (!sponsorActive) {
+      validationErrors.referral = sponsorError || "Sponsor ID must be active to refer users";
       isValid = false;
     }
 
@@ -187,26 +204,36 @@ const RegisterPage = () => {
         show={showWalletModal}
       />
       <div
-        className="bg-rich-black text-ecru pt-20 sm:pt-24 pb-8 min-h-screen flex items-center justify-center p-4 main-bg-image"
+        className="relative overflow-hidden bg-[#050510] text-ecru pt-24 sm:pt-28 pb-12 min-h-screen flex items-center justify-center p-4 main-bg-image"
         style={{ "--bg-image-url": `url(/bg.webp)` }}
       >
-        <div className="w-full max-w-2xl hero-glass rounded-2xl p-5 sm:p-8 shadow-2xl">
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-24 right-1/4 w-80 h-80 rounded-full bg-violet-600/20 blur-[120px]" />
+          <div className="absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-cyan-500/15 blur-[120px]" />
+        </div>
+        <div className="relative z-10 w-full max-w-2xl rounded-3xl bg-[#0B0A1D]/90 backdrop-blur-2xl border border-violet-500/30 p-5 sm:p-8 shadow-[0_0_60px_rgba(124,58,237,0.22)]">
           {/* Header */}
           <div className="text-center mb-6 sm:mb-8">
             <div className="flex justify-center mb-4 sm:mb-6">
-              <div className="flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl bg-white/[0.05] backdrop-blur-md border border-amber-400/25 shadow-[0_0_20px_rgba(255,184,0,0.12)]">
+              <div className="inline-flex items-center gap-3 px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-violet-950/60 via-[#0F172A]/80 to-cyan-950/50 border border-amber-400/30 shadow-[0_0_25px_rgba(255,184,0,0.12)]">
                 <img
                   src={MainContent.fullLogo}
-                  className="h-12 sm:h-16 w-auto max-w-[180px] sm:max-w-[240px] object-contain cursor-pointer z-10 drop-shadow"
+                  className="h-11 sm:h-14 w-auto max-w-[175px] sm:max-w-[215px] object-contain cursor-pointer z-10 drop-shadow"
                   alt={`${MainContent.appName} Logo`}
+                />
+                <div className="h-8 w-px bg-white/15" />
+                <img
+                  src="/safepal-coin.jpeg"
+                  alt="SafePal Coin"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border border-violet-400/60 shadow-[0_0_16px_rgba(139,92,246,0.65)]"
                 />
               </div>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-ecru mb-2">
+            <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-amber-300 via-white to-cyan-300 bg-clip-text text-transparent mb-2">
               Create Your Account
             </h1>
-            <p className="text-beaver text-sm sm:text-base">
+            <p className="text-slate-400 text-sm sm:text-base">
               Join the {MainContent.appName} community and start your investment journey
             </p>
           </div>
@@ -244,6 +271,9 @@ const RegisterPage = () => {
                 className="w-full input-field bg-space-cadet/80 cursor-not-allowed text-ecru"
                 value={sponsorName}
               />
+              {sponsorError && (
+                <p className="text-red-400 text-xs mt-1">{sponsorError}</p>
+              )}
             </div>
 
             {/* Username / Name */}
@@ -281,7 +311,7 @@ const RegisterPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowWalletModal(true)}
-                  className="w-full sm:w-auto sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2 bg-green-400 text-slate-950 font-semibold rounded-lg py-2.5 sm:py-2 px-4 text-sm cursor-pointer"
+                  className="w-full sm:w-auto sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2 bg-gradient-to-r from-[#7C3AED] via-[#2563EB] to-[#06B6D4] text-white font-semibold rounded-xl border border-cyan-300/40 shadow-[0_0_16px_rgba(124,58,237,0.45)] hover:brightness-110 py-2.5 sm:py-2 px-4 text-sm cursor-pointer transition-all duration-200"
                 >
                   Connect Wallet
                 </button>
@@ -307,12 +337,12 @@ const RegisterPage = () => {
 
 
           {/* Login Link */}
-          <div className="mt-8 pt-6 border-t border-delft-blue text-center">
-            <p className="text-beaver">
+          <div className="mt-8 pt-6 border-t border-violet-500/25 text-center">
+            <p className="text-slate-400">
               Already have an account?{" "}
               <Link
                 to={LandingRouters.USER_LOGIN}
-                className="font-semibold text-green-500 duration-200"
+                className="font-semibold text-cyan-400 hover:text-amber-300 transition-colors duration-200"
               >
                 Log In
               </Link>

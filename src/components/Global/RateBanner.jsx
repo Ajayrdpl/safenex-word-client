@@ -27,32 +27,31 @@ export default function RateBanner({ inline = false }) {
   const sfp = rates?.SFP_TO_USDT ?? rates?.sfp_to_usdt ?? 0;
   const usdt = rates?.USDT_TO_SFP ?? rates?.usdt_to_sfp ?? 0;
 
-  const fixedStyle = {
-    position: 'fixed', right: 12, top: 80, zIndex: 9999,
-    background: 'rgba(0,0,0,0.6)', color: '#fff', padding: '8px 12px', borderRadius: 8, fontSize: 13
-  };
-
-  const inlineStyle = {
-    position: 'absolute', right: 20, top: 18, zIndex: 20,
-    background: 'linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))',
-    color: '#fff', padding: '6px 12px', borderRadius: 8, fontSize: 13,
-    textAlign: 'right', minWidth: 180, border: '1px solid rgba(255,255,255,0.04)'
-  };
-
-  const style = inline ? inlineStyle : fixedStyle;
+  const containerClass = inline
+    ? "relative sm:absolute sm:right-5 sm:top-5 z-20 mb-4 sm:mb-0 ml-auto w-full sm:w-auto sm:min-w-[185px] rounded-xl px-3.5 py-2.5 text-white text-[13px] border border-violet-400/20 bg-slate-900/75 sm:bg-white/[0.03] sm:text-right flex sm:block items-center justify-between gap-3"
+    : "fixed right-3 top-20 z-50 rounded-xl px-3 py-2 text-white text-[13px] bg-black/75 backdrop-blur-md border border-violet-400/25";
 
   // Friendly display: show 1 SFP = $X and 1 USDT = Y SFP
   const oneSfpUsd = Number(sfp || 0);
   const oneUsdtSfp = Number(usdt || 0);
 
   return (
-    <div style={style} aria-live="polite">
-      <div style={{ fontWeight: 700, marginBottom: 6, textAlign: 'right' }}>Conversion Rates</div>
-      <div style={{ fontSize: 13, color: '#cbd5e1' }}>
-        <span style={{ color: '#9be7ff', fontWeight: 700 }}>1 SFP</span> ≈ <span style={{ color: '#9be7ff', fontWeight: 700 }}>${oneSfpUsd.toFixed(6)}</span>
+    <div className={containerClass} aria-live="polite">
+      <div className="flex items-center sm:justify-end gap-1.5 font-bold sm:mb-1.5 shrink-0">
+        <img
+          src="/safepal-coin.jpeg"
+          alt="SafePal Coin"
+          className="w-5 h-5 rounded-full object-cover border border-purple-400/60"
+        />
+        <span>Rates</span>
       </div>
-      <div style={{ fontSize: 13, color: '#cbd5e1' }}>
-        <span style={{ color: '#ffd28a', fontWeight: 700 }}>1 USDT</span> ≈ <span style={{ color: '#ffd28a', fontWeight: 700 }}>{oneUsdtSfp.toFixed(6)} SFP</span>
+      <div className="text-right sm:text-right">
+        <div className="text-xs sm:text-[13px] text-slate-300">
+          <span className="text-[#9be7ff] font-bold">1 SFP</span> ≈ <span className="text-[#9be7ff] font-bold">${oneSfpUsd.toFixed(6)}</span>
+        </div>
+        <div className="text-xs sm:text-[13px] text-slate-300">
+          <span className="text-[#ffd28a] font-bold">1 USDT</span> ≈ <span className="text-[#ffd28a] font-bold">{oneUsdtSfp.toFixed(6)} SFP</span>
+        </div>
       </div>
     </div>
   );

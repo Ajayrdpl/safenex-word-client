@@ -272,17 +272,33 @@ const Dashboard1 = () => {
     (typeof userInfo?.sponsor === "string" ? userInfo?.sponsor : null);
   const sponsorUsername =
     userInfo?.sponsor?.username || totalIncome?.user?.sponsor?.username;
+  const isIdActive = Boolean(
+    userInfo?.active?.isActive || totalIncome?.user?.active?.isActive
+  );
 
   return (
     <div className="space-y-8 min-h-screen p-6 bg-rich-black">
       {role === "USER" && (
         <div className="card hero-glass p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-glass-border">
           <div>
-            <h2 className="text-2xl font-bold hero-text-gradient capitalize">
-              Welcome, {userInfo?.username || totalIncome?.user?.username || "Investor"}
-            </h2>
-            <p className="text-xs text-hero-secondary mt-1 flex items-center gap-2">
-              <span>User ID: <strong className="text-hero-primary">{userInfo?.id || totalIncome?.user?.id || "N/A"}</strong></span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-2xl font-bold hero-text-gradient capitalize">
+                Welcome, {userInfo?.username || totalIncome?.user?.username || "Investor"}
+              </h2>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                  isIdActive
+                    ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                    : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                }`}
+              >
+                {isIdActive ? "Active ID" : "Inactive ID"}
+              </span>
+            </div>
+            <p className="text-xs text-hero-secondary mt-1 flex flex-wrap items-center gap-2">
+              <span>User ID: <strong className="text-hero-primary">{userInfo?.id || totalIncome?.user?.id || "—"}</strong></span>
+              <span className="text-delft-blue">•</span>
+              <span>Username: <strong className="text-hero-primary capitalize">{userInfo?.username || totalIncome?.user?.username || "Investor"}</strong></span>
               <span className="text-delft-blue">•</span>
               <span>Level: <strong className="text-gold">Level {Number(totalIncome?.user?.currentLevel ?? 0)}</strong></span>
             </p>
@@ -292,12 +308,12 @@ const Dashboard1 = () => {
               <i className="fa-solid fa-user-shield text-lg"></i>
             </div>
             <div>
-              <p className="text-xs text-hero-secondary">Sponsor Details</p>
-              <p className="text-sm font-bold text-gold tracking-wide">
-                {sponsorId || "Root User"}{" "}
-                <span className="text-xs font-normal text-hero-primary">
-                  ({sponsorUsername || (sponsorId ? "Safenex Member" : "Direct Admin")})
-                </span>
+              <p className="text-xs text-hero-secondary">Sponsored By</p>
+              <p className="text-sm font-bold text-gold tracking-wide capitalize">
+                {sponsorUsername || (sponsorId ? "Safenex Member" : "Direct Admin")}
+              </p>
+              <p className="text-[11px] text-hero-secondary font-mono">
+                Code: <strong className="text-hero-primary">{sponsorId || "Root User"}</strong>
               </p>
             </div>
           </div>

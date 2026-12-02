@@ -193,7 +193,7 @@ const RequestWithdrawal = () => {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="relative bg-gradient-to-br from-neutral-white via-neutral-gray-50 to-neutral-white border border-light rounded-3xl p-6 sm:p-8 shadow-large hover:shadow-green transition-all duration-500 overflow-hidden">
+      <div className="relative bg-gradient-to-br from-neutral-white via-neutral-gray-50 to-neutral-white border border-light rounded-3xl p-4 sm:p-8 shadow-large hover:shadow-green transition-all duration-500 overflow-hidden">
         {/* Background Ambient Glow */}
         <div className="absolute inset-0 bg-gradient-to-r from-primary-green/5 via-transparent to-accent-green/5 pointer-events-none"></div>
         <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-l from-primary-green/10 via-transparent to-transparent rounded-full blur-3xl pointer-events-none"></div>
@@ -406,6 +406,11 @@ const RequestWithdrawal = () => {
                       <div className="w-2.5 h-2.5 bg-white rounded-full"></div>
                     )}
                   </div>
+                  <img
+                    src="/safepal-coin.jpeg"
+                    alt="SafePal Coin"
+                    className="w-9 h-9 rounded-full object-cover border border-purple-400/50 shadow-[0_0_12px_rgba(168,85,247,0.45)]"
+                  />
                   <div>
                     <div className="text-white font-bold text-lg">SFP</div>
                     <div className="text-xs text-slate-400">SafePal Coin</div>
@@ -455,7 +460,7 @@ const RequestWithdrawal = () => {
           </div>
 
           {/* Quick Percentage Buttons */}
-          <div className="grid grid-cols-4 gap-2 mt-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
             {[25, 50, 75, 100].map((pct) => (
               <button
                 key={pct}

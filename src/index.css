@@ -3,49 +3,31 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Safenex World Brand Palette (Sapphire Blue & Radiant Gold) */
+  /* Safenex World Logo (Cyan Blue & Gold) + SafePal Coin (Royal Violet & Obsidian) */
   --primary-gold: #FFB800;
-  /* Safenex Radiant Gold */
   --primary-gold-light: #FFD043;
-  /* Light Shimmer Gold */
   --primary-gold-dark: #D97706;
-  /* Amber Gold */
 
-  --primary-blue: #2563EB;
-  /* Royal Sapphire Blue */
-  --primary-blue-light: #60A5FA;
-  /* Light Electric Blue */
-  --primary-blue-dark: #1D4ED8;
-  /* Deep Sapphire Blue */
-  --accent-purple: #3B82F6;
-  /* Sapphire accent */
-  --accent-purple-light: #93C5FD;
-  /* Ice Blue accent */
+  --primary-blue: #0EA5E9;
+  --primary-blue-light: #38BDF8;
+  --primary-blue-dark: #0284C7;
+  --accent-purple: #7C3AED;
+  --accent-purple-light: #A855F7;
 
   --ecru: #FFB800;
-  /* Radiant Gold */
   --ecru-hsl: 43, 100%, 50%;
   --beaver: #94A3B8;
-  /* Slate muted text */
-  --chamoisee: #D97706;
-  /* Deep Amber */
-  --delft-blue: #1E3A8A;
-  /* Navy Blue */
-  --space-cadet: #0F172A;
-  /* Deep Slate Navy */
-  --space-cadet-2: #1E293B;
-  --delft-blue-2: #1E40AF;
-  --raisin-black: #0B1120;
-  /* Midnight Black */
-  --rich-black: #060913;
-  /* Dark Obsidian */
+  --chamoisee: #F59E0B;
+  --delft-blue: #312E81;
+  --space-cadet: #0D0B21;
+  --space-cadet-2: #161233;
+  --delft-blue-2: #4338CA;
+  --raisin-black: #070614;
+  --rich-black: #050510;
 
   --neutral-white: #FFFFFF;
-  /* Pure white */
-  --neutral-black: #060913;
-  /* Deep luxury black */
-  --neutral-gray-dark: #0F172A;
-  /* Slate navy depth */
+  --neutral-black: #050510;
+  --neutral-gray-dark: #0D0B21;
   --neutral-gray-50: #F8FAFC;
   --neutral-gray-100: #F1F5F9;
   --neutral-gray-200: #E2E8F0;
@@ -57,59 +39,44 @@
   --neutral-gray-800: #1E293B;
   --neutral-gray-900: #0F172A;
 
-  --background-primary: #060913;
-  /* Main background - obsidian midnight */
-  --background-secondary: #0F172A;
-  /* Secondary background - slate navy */
-  --background-dark: #0B1120;
-  /* Dark sections */
-  --background-card: #0D1527;
-  /* Card backgrounds - rich dark navy */
-  --background-sidebar: #060913;
-  /* Sidebar - obsidian */
+  --background-primary: #050510;
+  --background-secondary: #0D0B21;
+  --background-dark: #070614;
+  --background-card: #0B0A1D;
+  --background-sidebar: #050510;
 
   --text-primary: #FFFFFF;
-  /* Primary text - white */
   --text-secondary: #FFB800;
-  /* Secondary text - Safenex Gold */
   --text-muted: #94A3B8;
-  /* Muted text - slate */
   --text-light: #FFFFFF;
-  /* Light text */
   --text-success: #10B981;
-  /* Emerald success */
   --text-accent: #38BDF8;
-  /* Cyan electric accent */
 
-  --border-light: rgba(255, 184, 0, 0.12);
-  /* Subtle gold border */
-  --border-medium: #1E293B;
-  /* Medium borders */
-  --border-dark: #334155;
-  /* Dark borders */
+  --border-light: rgba(139, 92, 246, 0.22);
+  --border-medium: #1E1B4B;
+  --border-dark: #312E81;
   --border-accent: #FFB800;
-  /* Accent border - Gold */
 
   /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #FFD043 0%, #FFB800 45%, #3B82F6 100%);
+  --gradient-primary: linear-gradient(135deg, #38BDF8 0%, #7C3AED 55%, #FFB800 100%);
   --gradient-gold: linear-gradient(135deg, #FFE082 0%, #FFB800 50%, #D97706 100%);
-  --gradient-blue: linear-gradient(135deg, #60A5FA 0%, #2563EB 50%, #1D4ED8 100%);
+  --gradient-blue: linear-gradient(135deg, #7C3AED 0%, #2563EB 50%, #06B6D4 100%);
   --gradient-light: linear-gradient(135deg, #FFD043 0%, #FFFFFF 100%);
-  --gradient-dark: linear-gradient(135deg, #060913 0%, #0F172A 100%);
+  --gradient-dark: linear-gradient(135deg, #050510 0%, #0D0B21 100%);
   --gradient-success: linear-gradient(135deg, #FFD043 0%, #FFB800 100%);
 
   /* Shadows */
   --shadow-light: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px 0 rgba(0, 0, 0, 0.3);
   --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
   --shadow-large: 0 10px 25px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
-  --shadow-blue: 0 10px 25px -3px rgba(37, 99, 235, 0.35), 0 4px 6px -2px rgba(37, 99, 235, 0.2);
+  --shadow-blue: 0 10px 28px -3px rgba(124, 58, 237, 0.45), 0 4px 10px -2px rgba(56, 189, 248, 0.25);
   --shadow-gold: 0 10px 25px -3px rgba(255, 184, 0, 0.35), 0 4px 6px -2px rgba(255, 184, 0, 0.2);
 
   /* Glass Effects */
-  --glass-bg: rgba(13, 21, 39, 0.85);
-  --glass-border: rgba(255, 184, 0, 0.2);
-  --glass-dark-bg: rgba(6, 9, 19, 0.9);
-  --glass-dark-border: rgba(59, 130, 246, 0.25);
+  --glass-bg: rgba(11, 10, 29, 0.86);
+  --glass-border: rgba(139, 92, 246, 0.28);
+  --glass-dark-bg: rgba(7, 6, 20, 0.9);
+  --glass-dark-border: rgba(56, 189, 248, 0.24);
 }
 
 .gradient-text {
@@ -146,12 +113,15 @@
   --glass-border: var(--glass-dark-border);
 }
 
+html,
 body {
   font-family: 'Poppins', sans-serif;
   margin: 0;
   background-color: var(--background-primary);
   color: var(--text-primary);
   line-height: 1.6;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 /* Professional Glass Effects */
@@ -450,19 +420,39 @@ body {
 /* Button Styles */
 .btn-primary {
   background: var(--gradient-gold);
-  color: #060913;
-  border: none;
-  border-radius: 8px;
+  color: #050510;
+  border: 1px solid rgba(255, 224, 130, 0.45);
+  border-radius: 12px;
   padding: 0.75rem 1.5rem;
   font-weight: 700;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 14px 0 rgba(255, 184, 0, 0.3);
+  box-shadow: 0 8px 24px -4px rgba(255, 184, 0, 0.42), 0 0 12px rgba(124, 58, 237, 0.25);
+  cursor: pointer;
 }
 
 .btn-primary:hover {
   background: linear-gradient(135deg, #FFE082 0%, #F59E0B 100%);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px 0 rgba(255, 184, 0, 0.45);
+  box-shadow: 0 10px 28px -2px rgba(255, 184, 0, 0.55), 0 0 18px rgba(56, 189, 248, 0.3);
+}
+
+.btn-wallet {
+  background: linear-gradient(135deg, #7C3AED 0%, #2563EB 52%, #06B6D4 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 28px -4px rgba(124, 58, 237, 0.55), 0 0 16px rgba(6, 182, 212, 0.3);
+  cursor: pointer;
+}
+
+.btn-wallet:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  border-color: rgba(255, 184, 0, 0.65);
+  box-shadow: 0 12px 32px -2px rgba(124, 58, 237, 0.65), 0 0 22px rgba(56, 189, 248, 0.45);
 }
 
 .btn-secondary {

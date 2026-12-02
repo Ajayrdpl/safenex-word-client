@@ -291,7 +291,7 @@ const DollarBankPage = () => {
                 <DollarSign className="w-4 h-4 text-yellow-400" />
                 Quick Select Amount
               </label>
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                 {quickAmounts.map((value) => (
                   <button
                     key={value}

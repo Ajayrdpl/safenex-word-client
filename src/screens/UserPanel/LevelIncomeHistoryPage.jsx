@@ -46,11 +46,13 @@ const LevelIncomeHistoryPage = () => {
       const response = await getDirectUsers();
       if (response?.success) {
         const list = response?.data || [];
-        // Support both array and object with `team` or `users` key
-        const count = Array.isArray(list)
-          ? list.length
-          : list?.team?.length ?? list?.users?.length ?? 0;
-        setDirectCount(count);
+        const partners = Array.isArray(list)
+          ? list
+          : list?.partners ?? list?.team ?? list?.users ?? [];
+        const activeDirects = partners.filter(
+          (p) => p?.active?.isActive && !p?.active?.isBlocked && Number(p?.investment || 0) >= 10
+        ).length;
+        setDirectCount(activeDirects);
       }
     } catch (err) {
       // silently ignore — status badges won't show if count is unavailable
