@@ -19,8 +19,8 @@ const incomeOverview = [
   {
     id: 2,
     title: "Direct Referral",
-    nature: "One-time (10%)",
-    desc: "Instant 10% referral bonus on every direct user's investment.",
+    nature: "One-time (8%)",
+    desc: "Instant 8% referral bonus on every direct user's investment.",
     icon: UserPlus,
   },
   {
@@ -209,18 +209,18 @@ const SafenexIncomePlan = () => {
                   Direct Referral Income
                 </span>
                 <div className="text-4xl sm:text-5xl font-extrabold bg-gradient-to-r from-amber-300 to-yellow-500 bg-clip-text text-transparent mb-4">
-                  10% Instant
+                  8% Instant
                 </div>
                 <p className="text-white/75 leading-relaxed mb-6">
                   Whenever someone registers using your Direct Referral URL and
                   invests, you receive{" "}
-                  <span className="text-amber-300 font-semibold">10%</span> of
+                  <span className="text-amber-300 font-semibold">8%</span> of
                   their investment as Direct Referral Income.
                 </p>
                 <div className="space-y-3 text-sm text-white/70">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Earn 10% on every direct referral</span>
+                    <span>Earn 8% on every direct referral</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />

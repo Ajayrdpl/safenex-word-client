@@ -167,7 +167,7 @@ const AddFund = () => {
             Add Fund &amp; Invest for User
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Select a user and plan to credit investment. 10% Direct Referral Income is distributed automatically to the sponsor.
+            Select a user and plan to credit investment. 8% Direct Referral Income is distributed automatically to the sponsor.
           </p>
         </div>
 
@@ -373,9 +373,9 @@ const AddFund = () => {
               <p className="mt-2 text-xs text-emerald-400">
                 Sponsor will immediately receive{" "}
                 <strong>
-                  {getMoneySymbol()}{(Number(amount) * 0.1).toFixed(2)}
+                  {getMoneySymbol()}{(Number(amount) * 0.08).toFixed(2)}
                 </strong>{" "}
-                (10% Direct Referral Income).
+                (8% Direct Referral Income).
               </p>
             )}
           </div>
