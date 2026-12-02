@@ -3,21 +3,45 @@ import { useDispatch } from "react-redux";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import InvestmentModal from "../../components/Screen/UserPanel/InvestmentModal";
 import PlanCard from "../../components/Screen/UserPanel/PlanCard";
-import { getPlanInfo } from "../../api/user.api";
+import { getPlanInfo, getUserStakedInvestments } from "../../api/user.api";
 import { getMoneySymbol } from "../../utils/additionalFunc";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
+
+const STAKE_STATUS_BADGE = {
+  LOCKED: {
+    label: "Locked",
+    cls: "bg-amber-500/15 text-amber-300 border border-amber-500/30",
+  },
+  PENDING_APPROVAL: {
+    label: "Matured - Pending Admin Approval",
+    cls: "bg-blue-500/20 text-blue-300 border border-blue-400/40",
+  },
+  APPROVED: {
+    label: "Admin Approved - Ready to Withdraw",
+    cls: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30",
+  },
+  WITHDRAWN: {
+    label: "Withdrawn",
+    cls: "bg-slate-600/25 text-slate-300 border border-slate-500/30",
+  },
+};
 
 const StakingPlans = () => {
   const dispatch = useDispatch();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [plans, setPlans] = useState([]);
+  const [myStakes, setMyStakes] = useState([]);
   const [viewType, setViewType] = useState("grid");
 
-  const fetchStakingPlans = async () => {
+  const fetchStakingData = async () => {
     try {
       dispatch(setLoading(true));
-      const response = await getPlanInfo();
+      const [response, stakesRes] = await Promise.all([
+        getPlanInfo(),
+        getUserStakedInvestments(),
+      ]);
+
       const rawPlans = (response?.data || []).filter(
         (plan) => plan.status !== false && plan.planType === "STAKING"
       );
@@ -35,19 +59,22 @@ const StakingPlans = () => {
         duration: plan.duration,
         lockPeriod: plan.lockPeriod || plan.duration,
         planType: "STAKING",
-        recommended: (plan.lockPeriod || plan.duration) === 360,
+        recommended: (plan.lockPeriod || plan.duration) === 360 || (plan.lockPeriod || plan.duration) === 365,
         features: [
           plan.monthlyRoiMin
-            ? `${plan.monthlyRoiMin}% – ${plan.monthlyRoiMax}% / month`
+            ? `Monthly Staking Income: ${plan.monthlyRoiMin}% / mo`
             : `${plan.dailyRoi}% Daily Yield`,
-          `${plan.dailyRoi}% Daily Yield`,
+          `Approx Total Return: ~${plan.totalRoi || 0}%`,
           `Lock Period: ${plan.lockPeriod || plan.duration} Days`,
-          `Amount: Multiples of ${getMoneySymbol()}10`,
+          `Withdraw principal after Admin approval`,
         ],
         isPlan: true,
       }));
 
       setPlans(transformed);
+      if (stakesRes?.success && stakesRes?.data?.stakes) {
+        setMyStakes(stakesRes.data.stakes);
+      }
     } catch (error) {
       console.error("Error fetching staking plans:", error);
       setPlans([]);
@@ -57,7 +84,7 @@ const StakingPlans = () => {
   };
 
   useEffect(() => {
-    fetchStakingPlans();
+    fetchStakingData();
   }, []);
 
   const handleSelectPlan = (plan) => {
@@ -86,21 +113,25 @@ const StakingPlans = () => {
       ),
     },
     {
-      header: "Monthly Yield",
+      header: "Monthly Staking Income",
       accessor: "monthlyRoiMin",
       cell: (row) => (
         <div>
           <span className="text-emerald-400 font-bold">
-            {row.monthlyRoiMin}% – {row.monthlyRoiMax}% / mo
+            {row.monthlyRoiMin}% / month
           </span>
-          <span className="block text-[10px] text-slate-400">{row.dailyRoi}% daily</span>
+          <span className="block text-[10px] text-slate-400">{row.dailyRoi}% daily payout</span>
         </div>
       ),
     },
     {
-      header: "Stake Amount",
-      accessor: "min",
-      cell: () => <span className="text-amber-300 font-semibold text-xs">Multiples of {getMoneySymbol()}10</span>,
+      header: "Total Return (Approx.)",
+      accessor: "totalRoi",
+      cell: (row) => (
+        <span className="text-amber-300 font-bold text-sm">
+          ~{row.totalRoi || 0}%
+        </span>
+      ),
     },
     {
       header: "Action",
@@ -117,6 +148,50 @@ const StakingPlans = () => {
     },
   ];
 
+  const myStakeColumns = [
+    {
+      header: "Staking Plan",
+      accessor: "planTitle",
+      cell: (row) => (
+        <div>
+          <span className="font-bold text-white block">{row.planTitle}</span>
+          <span className="text-[11px] text-emerald-400">{row.monthlyPercent}% / month ({row.lockDays} Days)</span>
+        </div>
+      ),
+    },
+    {
+      header: "Staked Amount",
+      accessor: "amount",
+      cell: (row) => (
+        <span className="font-bold text-white">${Number(row.amount || 0).toFixed(2)}</span>
+      ),
+    },
+    {
+      header: "Lock Completion",
+      accessor: "unlockDate",
+      cell: (row) => (
+        <div className="text-xs text-slate-300">
+          <div>Unlock: {new Date(row.unlockDate).toLocaleDateString()}</div>
+          <span className="text-[10px] text-amber-300 font-semibold">
+            {row.isTimeCompleted ? "Time Completed" : `${row.daysRemaining} days left`}
+          </span>
+        </div>
+      ),
+    },
+    {
+      header: "Principal Status",
+      accessor: "approvalStatus",
+      cell: (row) => {
+        const badge = STAKE_STATUS_BADGE[row.approvalStatus] || STAKE_STATUS_BADGE.LOCKED;
+        return (
+          <span className={`px-2.5 py-1 rounded-full text-xs font-semibold text-nowrap ${badge.cls}`}>
+            {badge.label}
+          </span>
+        );
+      },
+    },
+  ];
+
   return (
     <div className="space-y-6 pt-2 pb-10 px-1 sm:px-2">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 bg-slate-900/50 border border-white/10 rounded-3xl p-5 sm:p-6 backdrop-blur-xl">
@@ -128,7 +203,7 @@ const StakingPlans = () => {
             STAKING <span className="text-amber-400">PLANS</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
-            Stake USDT for 6 Months to 2 Years and earn daily staking income (5% – 14% monthly).
+            Stake USDT for 180 Days to 5 Years and earn 5% – 13% monthly staking income. Principal withdraws after lock completion &amp; Admin approval.
           </p>
         </div>
 
@@ -170,6 +245,17 @@ const StakingPlans = () => {
       ) : (
         <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-white/10 overflow-hidden shadow-2xl p-2 sm:p-4">
           <DataTable title="Fixed Staking Plans" data={plans} columns={columns} pageSize={10} />
+        </div>
+      )}
+
+      {myStakes.length > 0 && (
+        <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-white/10 overflow-hidden shadow-2xl p-2 sm:p-4">
+          <DataTable
+            title="My Active Staked Positions (Admin Approval Required After Maturity)"
+            data={myStakes}
+            columns={myStakeColumns}
+            pageSize={5}
+          />
         </div>
       )}
 

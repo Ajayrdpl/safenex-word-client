@@ -654,3 +654,21 @@ export const getAdminStakingIncomeHistory = async () => {
     return error?.response?.data || { success: false, message: error.message };
   }
 };
+
+export const getAdminStakedInvestments = async () => {
+  try {
+    const response = await Axios.get(`${adminApi}/staked-investments`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+};
+
+export const approveStakedUnlock = async (transactionId) => {
+  try {
+    const response = await Axios.post(`${adminApi}/staking-unlock/approve/${transactionId}`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+};

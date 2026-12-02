@@ -594,6 +594,15 @@ const Sidebar = ({ isOpen, onClose }) => {
               }}
             />
             <NavLink
+              to={AuthenticatedAdminRouters.STAKING_UNLOCK_APPROVALS}
+              icon="fa-solid fa-unlock-keyhole"
+              text="Staking Unlock Approvals"
+              onClose={() => {
+                onClose();
+                setOpenDropdown(null); // close all dropdowns on link click
+              }}
+            />
+            <NavLink
               to={AuthenticatedAdminRouters.TOTAL_TRANSACTIONS}
               icon="fa-solid fa-money-bill-transfer"
               text="Transactions"

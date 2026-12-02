@@ -641,6 +641,15 @@ export async function getUserStakingIncomeHistory() {
   }
 }
 
+export async function getUserStakedInvestments() {
+  try {
+    const response = await Axios.get(`${userApi}/staked-investments`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+}
+
 export async function getUserProfile() {
   try {
     const response = await Axios.get(`${userApi}/get-user`);

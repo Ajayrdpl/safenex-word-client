@@ -51,6 +51,7 @@ import DepositWalletHistory from "../../screens/UserPanel/DepositWalletHistory";
 import DepositCardPage from "../../screens/UserPanel/DepositCardPage";
 import ManagePackage from "../../screens/AdminPanel/ManagePackages";
 import ManageStakingPlans from "../../screens/AdminPanel/ManageStakingPlans";
+import StakingUnlockApprovals from "../../screens/AdminPanel/StakingUnlockApprovals";
 import StakingPlans from "../../screens/UserPanel/StakingPlans";
 import UserStakingIncomeHistory from "../../screens/UserPanel/UserStakingIncomeHistory";
 import AdminStakingIncomeHistory from "../../screens/AdminPanel/AdminStakingIncomeHistory";
@@ -349,6 +350,10 @@ const Authenticated = () => {
             <Route
               path={AuthenticatedAdminRouters.MANAGE_STAKING_PLANS}
               element={<ManageStakingPlans />}
+            />
+            <Route
+              path={AuthenticatedAdminRouters.STAKING_UNLOCK_APPROVALS}
+              element={<StakingUnlockApprovals />}
             />
             <Route
               path={AuthenticatedAdminRouters.STAKING_INCOME_HISTORY}

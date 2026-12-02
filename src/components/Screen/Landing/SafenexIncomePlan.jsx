@@ -33,8 +33,8 @@ const incomeOverview = [
   {
     id: 4,
     title: "Fixed Staking Yield",
-    nature: "360D – 720D Lock",
-    desc: "Lock assets and earn 6% to 8% monthly fixed staking yield.",
+    nature: "180D – 5 Years Lock",
+    desc: "Lock assets and earn 5% to 13% monthly fixed staking yield; principal withdraws after lock completion & Admin approval.",
     icon: Lock,
   },
   {
@@ -67,10 +67,15 @@ const levelIncome = [
 ];
 
 const stakingPlans = [
-  { period: "180 Days (6 Months)", monthly: "5% / month", total: "~30%" },
-  { period: "360 Days (1 Year)", monthly: "6% / month", total: "~72%" },
-  { period: "540 Days (1.5 Years)", monthly: "7% / month", total: "~98%" },
-  { period: "720 Days (2 Years)", monthly: "8% / month", total: "~136%" },
+  { period: "180 Days", monthly: "5% / month", total: "~30%" },
+  { period: "360 Days", monthly: "6% / month", total: "~72%" },
+  { period: "540 Days", monthly: "7% / month", total: "~98%" },
+  { period: "720 Days", monthly: "8% / month", total: "~136%" },
+  { period: "1 Year", monthly: "9% / month", total: "~180%" },
+  { period: "2 Years", monthly: "10% / month", total: "~240%" },
+  { period: "3 Years", monthly: "11% / month", total: "~316%" },
+  { period: "4 Years", monthly: "12% / month", total: "~416%" },
+  { period: "5 Years", monthly: "13% / month", total: "~520%" },
 ];
 
 const achievementRewards = [
@@ -260,15 +265,14 @@ const SafenexIncomePlan = () => {
                   Fixed Staking Yield
                 </h3>
                 <p className="text-xs sm:text-sm text-white/65 mt-2">
-                  Stake once and earn steady monthly income across flexible
-                  lock periods.
+                  Stake once to earn steady monthly staking income (5% – 13%). Locked principal unlocks after duration completion with Admin approval.
                 </p>
               </div>
               <div className="max-w-4xl mx-auto overflow-hidden rounded-2xl border border-white/10">
                 <div className="grid grid-cols-3 bg-white/10 px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-blue-300">
                   <div>Lock Period</div>
-                  <div className="text-center">Monthly</div>
-                  <div className="text-right">Total Return</div>
+                  <div className="text-center">Monthly Staking Income</div>
+                  <div className="text-right">Total Return (Approx.)</div>
                 </div>
                 {stakingPlans.map((plan, idx) => (
                   <div

@@ -95,6 +95,7 @@ export const AuthenticatedAdminRouters = {
   MANAGE_PACKAGES: "/manage-packages",
   MANAGE_PLANS: "/manage-plans",
   MANAGE_STAKING_PLANS: "/manage-staking-plans",
+  STAKING_UNLOCK_APPROVALS: "/staking-unlock-approvals",
   STAKING_INCOME_HISTORY: "/staking-income-history",
   ADD_FUND: "/add-fund",
   ADD_FUND_HISTORY: "/add-fund-history",

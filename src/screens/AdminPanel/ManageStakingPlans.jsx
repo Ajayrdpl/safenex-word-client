@@ -14,10 +14,15 @@ import Swal from "sweetalert2";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 
 const STAKING_PRESETS = {
-  180: { title: "6 Months Fixed Stake", min: 5, max: 5 },
-  360: { title: "1 Year Fixed Stake", min: 6, max: 6 },
-  540: { title: "1.5 Years Fixed Stake", min: 7, max: 7 },
-  720: { title: "2 Years Fixed Stake", min: 8, max: 8 },
+  180: { title: "Fixed Stake - 180 Days", min: 5, max: 5, totalRoi: 30 },
+  360: { title: "Fixed Stake - 360 Days", min: 6, max: 6, totalRoi: 72 },
+  540: { title: "Fixed Stake - 540 Days", min: 7, max: 7, totalRoi: 98 },
+  720: { title: "Fixed Stake - 720 Days", min: 8, max: 8, totalRoi: 136 },
+  365: { title: "Fixed Stake - 1 Year", min: 9, max: 9, totalRoi: 180 },
+  730: { title: "Fixed Stake - 2 Years", min: 10, max: 10, totalRoi: 240 },
+  1095: { title: "Fixed Stake - 3 Years", min: 11, max: 11, totalRoi: 316 },
+  1460: { title: "Fixed Stake - 4 Years", min: 12, max: 12, totalRoi: 416 },
+  1825: { title: "Fixed Stake - 5 Years", min: 13, max: 13, totalRoi: 520 },
 };
 
 const ManageStakingPlans = () => {
@@ -154,6 +159,7 @@ const ManageStakingPlans = () => {
         ? Number(parseFloat(formData.dailyRoi).toFixed(2))
         : Number((minMo / 30).toFixed(2));
 
+    const preset = STAKING_PRESETS[lockDays];
     const payload = {
       planType: "STAKING",
       title: formData.title.trim(),
@@ -164,6 +170,7 @@ const ManageStakingPlans = () => {
       monthlyRoiMin: minMo,
       monthlyRoiMax: maxMo,
       dailyRoi: daily,
+      totalRoi: preset ? preset.totalRoi : Number((daily * lockDays).toFixed(2)),
       status: Boolean(formData.status),
     };
 
@@ -299,7 +306,7 @@ const ManageStakingPlans = () => {
             Manage Staking Plans
           </h1>
           <p className="text-slate-400 mt-1 text-xs sm:text-sm">
-            Configure Fixed Staking Yield plans (360D: 6%, 540D: 7%, 720D: 8%).
+            Configure Fixed Staking Yield plans (180D: 5% up to 5 Years: 13% monthly).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
@@ -386,9 +393,15 @@ const ManageStakingPlans = () => {
                   onChange={handleFormChange}
                   className="w-full mt-1 p-2.5 rounded-xl bg-slate-800 text-white border border-slate-700"
                 >
-                  <option value="360">1 Year (360 Days)</option>
-                  <option value="540">1.5 Years (540 Days)</option>
-                  <option value="720">2 Years (720 Days)</option>
+                  <option value="180">180 Days (5% / month)</option>
+                  <option value="360">360 Days (6% / month)</option>
+                  <option value="540">540 Days (7% / month)</option>
+                  <option value="720">720 Days (8% / month)</option>
+                  <option value="365">1 Year / 365 Days (9% / month)</option>
+                  <option value="730">2 Years / 730 Days (10% / month)</option>
+                  <option value="1095">3 Years / 1095 Days (11% / month)</option>
+                  <option value="1460">4 Years / 1460 Days (12% / month)</option>
+                  <option value="1825">5 Years / 1825 Days (13% / month)</option>
                 </select>
               </div>
 

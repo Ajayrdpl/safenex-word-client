@@ -363,12 +363,15 @@ const InvestmentModal = ({ plan, onClose }) => {
                 </span>
               </div>
               <p className="text-xs text-emerald-300">
-                💰 Monthly Staking Yield:{" "}
+                💰 Monthly Staking Income:{" "}
                 <strong>
                   {plan.monthlyRoiMin
-                    ? `${plan.monthlyRoiMin}% – ${plan.monthlyRoiMax}% / month`
+                    ? `${plan.monthlyRoiMin}% / month`
                     : `${plan.dailyRoi}% daily`}
                 </strong>
+                {Number(plan.totalRoi) > 0 && (
+                  <span className="text-amber-300 ml-1.5">(Total ~{plan.totalRoi}%)</span>
+                )}
               </p>
             </div>
           ) : (
@@ -401,9 +404,9 @@ const InvestmentModal = ({ plan, onClose }) => {
             in <strong className="text-white">{plan.title}</strong>.
             {isStakingPlan ? (
               <>
-                {" "}Your funds will be{" "}
+                {" "}Your principal will remain{" "}
                 <strong className="text-amber-300">locked for {plan.lockPeriod || plan.duration} days</strong>{" "}
-                and staking income will be distributed daily.
+                while monthly staking income is paid. Once the lock duration completes, you can withdraw principal after Admin approval.
               </>
             ) : (
               <> Returns are calculated based on monthly trading income.</>
