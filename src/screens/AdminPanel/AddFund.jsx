@@ -80,8 +80,17 @@ const AddFund = () => {
     const planId = e.target.value;
     setSelectedPlanId(planId);
     const plan = plans.find((p) => p._id === planId);
-    if (plan && (!amount || Number(amount) < plan.minAmount)) {
-      setAmount(String(plan.minAmount || ""));
+    if (plan) {
+      const currentNum = Number(amount || 0);
+      const minAmt = Number(plan.minAmount || 0);
+      const maxAmt = Number(plan.maxAmount || 0);
+      if (
+        !amount ||
+        (minAmt > 0 && currentNum < minAmt) ||
+        (maxAmt > 0 && currentNum > maxAmt)
+      ) {
+        setAmount(String(minAmt || 10));
+      }
     }
   };
 
@@ -140,6 +149,17 @@ const AddFund = () => {
 
       if (res?.success) {
         toast.success(res?.message || "Fund & investment added successfully");
+        setUsers((prev) =>
+          prev.map((u) =>
+            u._id === selectedUser._id
+              ? {
+                  ...u,
+                  investment: Number(u.investment || 0) + numberAmount,
+                  active: { ...(u.active || {}), isActive: true },
+                }
+              : u
+          )
+        );
         setAmount("");
         setSelectedPlanId("");
         setSelectedUser(null);
@@ -149,7 +169,7 @@ const AddFund = () => {
       }
     } catch (error) {
       console.error("Error submitting fund:", error);
-      toast.error("Server Error");
+      toast.error(error?.response?.data?.message || error?.message || "Server Error");
     } finally {
       dispatch(setLoading(false));
     }

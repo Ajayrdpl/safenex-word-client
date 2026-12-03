@@ -97,9 +97,16 @@ const StakingPlans = () => {
       header: "Staking Plan",
       accessor: "title",
       cell: (row) => (
-        <div>
-          <span className="font-bold text-white block">{row.title}</span>
-          <span className="text-[10px] text-slate-400 font-mono">{row.id}</span>
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/safepal-coin.jpeg"
+            alt="SafePal Coin"
+            className="w-8 h-8 rounded-full object-cover border border-purple-400/50 shadow-[0_0_10px_rgba(139,92,246,0.45)] shrink-0"
+          />
+          <div>
+            <span className="font-bold text-white block">{row.title}</span>
+            <span className="text-[10px] text-purple-300 font-mono">1$ = 1 SafePal Coin (SFP)</span>
+          </div>
         </div>
       ),
     },
@@ -140,9 +147,9 @@ const StakingPlans = () => {
       cell: (row) => (
         <button
           onClick={() => handleSelectPlan(row)}
-          className="bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer"
+          className="bg-gradient-to-r from-[#7C3AED] via-[#2563EB] to-[#06B6D4] border border-cyan-300/40 text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer shadow-[0_0_15px_rgba(124,58,237,0.4)] hover:brightness-110 transition-all"
         >
-          Stake Now
+          Stake Coin
         </button>
       ),
     },
@@ -160,10 +167,24 @@ const StakingPlans = () => {
       ),
     },
     {
-      header: "Staked Amount",
+      header: "Staked SafePal Coin",
       accessor: "amount",
       cell: (row) => (
-        <span className="font-bold text-white">${Number(row.amount || 0).toFixed(2)}</span>
+        <div className="flex items-center gap-2 text-nowrap">
+          <img
+            src="/safepal-coin.jpeg"
+            alt="SafePal Coin"
+            className="w-6 h-6 rounded-full object-cover border border-purple-400/50 shrink-0"
+          />
+          <div>
+            <span className="font-bold text-purple-300 block">
+              {Number(row.amount || 0).toFixed(2)} SFP
+            </span>
+            <span className="text-[10px] text-slate-400">
+              ≈ ${Number(row.amount || 0).toFixed(2)} USDT
+            </span>
+          </div>
+        </div>
       ),
     },
     {
@@ -194,17 +215,32 @@ const StakingPlans = () => {
 
   return (
     <div className="space-y-6 pt-2 pb-10 px-1 sm:px-2">
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 bg-slate-900/50 border border-white/10 rounded-3xl p-5 sm:p-6 backdrop-blur-xl">
-        <div>
-          <span className="inline-block px-3 py-1 mb-2 bg-amber-500/10 text-amber-300 rounded-full text-[10px] font-black uppercase tracking-widest border border-amber-500/20">
-            Fixed Staking Yield
-          </span>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-none">
-            STAKING <span className="text-amber-400">PLANS</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
-            Stake USDT for 180 Days to 5 Years and earn 5% – 13% monthly staking income. Principal withdraws after lock completion &amp; Admin approval.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 bg-gradient-to-r from-[#0B0A1D]/90 via-purple-950/35 to-[#0B0A1D]/90 border border-purple-500/30 rounded-3xl p-5 sm:p-6 backdrop-blur-xl shadow-[0_0_35px_rgba(124,58,237,0.18)]">
+        <div className="flex items-start sm:items-center gap-4">
+          <div className="relative shrink-0">
+            <div className="absolute -inset-1 rounded-full bg-purple-500/35 blur-md" />
+            <img
+              src="/safepal-coin.jpeg"
+              alt="SafePal Coin"
+              className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-purple-400/70 shadow-[0_0_24px_rgba(139,92,246,0.65)]"
+            />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="inline-block px-3 py-1 bg-purple-500/15 text-purple-300 rounded-full text-[10px] font-black uppercase tracking-widest border border-purple-400/30">
+                SafePal Coin Staking
+              </span>
+              <span className="inline-block px-3 py-1 bg-amber-500/15 text-amber-300 rounded-full text-[10px] font-black uppercase tracking-wider border border-amber-400/30">
+                $1 = 1 SafePal Coin (SFP)
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-none">
+              SAFEPAL COIN <span className="text-amber-400">STAKING</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1.5">
+              Stake your SafePal Coin (1$ = 1 SFP) for 180 Days to 5 Years and earn 5% – 13% monthly staking yield. Principal unlocks after maturity &amp; Admin approval.
+            </p>
+          </div>
         </div>
 
         <div className="bg-slate-950/70 p-1 rounded-2xl border border-white/10 flex self-start sm:self-auto shrink-0">

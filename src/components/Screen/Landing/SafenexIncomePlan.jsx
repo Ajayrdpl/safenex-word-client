@@ -273,11 +273,21 @@ const SafenexIncomePlan = () => {
           {activeTab === "staking" && (
             <div>
               <div className="text-center mb-6 sm:mb-8">
+                <div className="inline-flex items-center gap-3 rounded-full border border-purple-400/35 bg-purple-500/15 px-4 py-1.5 mb-4">
+                  <img
+                    src="/safepal-coin.jpeg"
+                    alt="SafePal Coin"
+                    className="w-7 h-7 rounded-full object-cover border border-purple-400/60"
+                  />
+                  <span className="text-xs font-semibold text-purple-200">
+                    Stake in SafePal Coin • <strong className="text-amber-300">$1 = 1 SFP</strong>
+                  </span>
+                </div>
                 <h3 className="text-xl sm:text-3xl font-bold text-blue-300">
-                  Fixed Staking Yield
+                  SafePal Coin Fixed Staking Yield
                 </h3>
                 <p className="text-xs sm:text-sm text-white/65 mt-2">
-                  Stake once to earn steady monthly staking income (5% – 13%). Locked principal unlocks after duration completion with Admin approval.
+                  Stake SafePal Coin (1$ = 1 SFP) to earn 5% – 13% monthly staking income. Locked principal unlocks after duration completion with Admin approval.
                 </p>
               </div>
               <div className="max-w-4xl mx-auto overflow-x-auto rounded-2xl border border-white/10">

@@ -18,13 +18,13 @@ const PlanCard = ({ plan, onSelect, isAdmin = false }) => {
       badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
     },
     STAKING: {
-      label: "Fixed Staking",
-      gradient: "from-amber-500/20 via-blue-500/10 to-transparent",
-      border: "border-amber-500/30 hover:border-amber-400/60",
-      glow: "shadow-amber-500/10",
-      button: "bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-slate-950",
-      accent: "text-amber-400",
-      badge: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+      label: "SafePal Coin Staking",
+      gradient: "from-violet-600/25 via-purple-600/15 to-amber-500/10",
+      border: "border-purple-400/40 hover:border-amber-400/70",
+      glow: "shadow-[0_0_25px_rgba(124,58,237,0.18)]",
+      button: "bg-gradient-to-r from-[#7C3AED] via-[#2563EB] to-[#06B6D4] border border-cyan-300/40 text-white",
+      accent: "text-purple-300",
+      badge: "bg-purple-500/20 text-purple-200 border-purple-400/40",
     },
     BASIC: {
       label: "Growth Plan",
@@ -94,16 +94,25 @@ const PlanCard = ({ plan, onSelect, isAdmin = false }) => {
 
       {/* Pricing & Info */}
       <div className="text-center mb-5">
+        {type === "STAKING" && (
+          <div className="flex justify-center mb-3">
+            <img
+              src="/safepal-coin.jpeg"
+              alt="SafePal Coin"
+              className="w-14 h-14 rounded-full object-cover border-2 border-purple-400/60 shadow-[0_0_22px_rgba(139,92,246,0.55)]"
+            />
+          </div>
+        )}
         <h3 className="text-lg sm:text-xl font-black text-white tracking-tight mb-2 line-clamp-2">
           {plan.title}
         </h3>
         {type === "STAKING" ? (
           <div className="flex flex-col items-center">
-            <span className="text-2xl sm:text-3xl font-black text-amber-300 tracking-tight">
-              Any {getMoneySymbol()}10×
+            <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-300 via-white to-purple-300 bg-clip-text text-transparent tracking-tight">
+              10+ SFP × Coins
             </span>
-            <span className="text-slate-400 font-semibold text-xs mt-0.5">
-              Enter manual amount in multiples of {getMoneySymbol()}10
+            <span className="text-purple-200/80 font-semibold text-xs mt-1">
+              1$ = 1 SafePal Coin (Min 10 SFP = $10)
             </span>
           </div>
         ) : (
@@ -162,7 +171,7 @@ const PlanCard = ({ plan, onSelect, isAdmin = false }) => {
           }
         `}
       >
-        {isAdmin ? "Edit Plan" : "Invest Now"}
+        {isAdmin ? "Edit Plan" : type === "STAKING" ? "Stake SafePal Coin" : "Invest Now"}
       </button>
 
       {/* Total Returns Indicator */}

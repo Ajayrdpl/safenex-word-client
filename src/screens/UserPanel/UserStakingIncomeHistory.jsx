@@ -63,12 +63,24 @@ const UserStakingIncomeHistory = () => {
       ),
     },
     {
-      header: "Staked Amount",
+      header: "Staked SafePal Coin",
       accessor: "amount",
       cell: (row) => (
-        <span className="font-semibold text-white text-nowrap">
-          $ {Number(row?.amount ?? 0).toFixed(2)}
-        </span>
+        <div className="flex items-center gap-2 text-nowrap">
+          <img
+            src="/safepal-coin.jpeg"
+            alt="SafePal Coin"
+            className="w-6 h-6 rounded-full object-cover border border-purple-400/50 shrink-0"
+          />
+          <div>
+            <span className="font-semibold text-purple-300 block">
+              {Number(row?.amount ?? 0).toFixed(2)} SFP
+            </span>
+            <span className="text-[10px] text-slate-400">
+              ${Number(row?.amount ?? 0).toFixed(2)}
+            </span>
+          </div>
+        </div>
       ),
     },
     {
@@ -89,9 +101,14 @@ const UserStakingIncomeHistory = () => {
       header: "Staking Income",
       accessor: "income",
       cell: (row) => (
-        <span className="font-bold text-emerald-400 text-nowrap">
-          + $ {Number(row?.income ?? 0).toFixed(2)}
-        </span>
+        <div className="text-nowrap">
+          <span className="font-bold text-emerald-400 block">
+            + {Number(row?.income ?? 0).toFixed(2)} SFP
+          </span>
+          <span className="text-[10px] text-slate-400">
+            ≈ $ {Number(row?.income ?? 0).toFixed(2)}
+          </span>
+        </div>
       ),
     },
     {
@@ -125,13 +142,13 @@ const UserStakingIncomeHistory = () => {
 
   const cardData = [
     {
-      title: "Total Staking Income",
-      value: `$ ${Number(totalIncome).toFixed(2)}`,
+      title: "Total Staking Income (1$ = 1 SFP)",
+      value: `${Number(totalIncome).toFixed(2)} SFP ($${Number(totalIncome).toFixed(2)})`,
       icon: "https://img.icons8.com/3d-fluency/94/receive-cash.png",
     },
     {
       title: "Today's Staking Income",
-      value: `$ ${Number(todayTotal).toFixed(2)}`,
+      value: `${Number(todayTotal).toFixed(2)} SFP ($${Number(todayTotal).toFixed(2)})`,
       icon: "https://img.icons8.com/3d-fluency/94/sales-performance.png",
     },
     {
@@ -143,17 +160,29 @@ const UserStakingIncomeHistory = () => {
 
   return (
     <div className="space-y-6 pt-2 pb-8 px-1 sm:px-2">
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 bg-slate-900/50 border border-white/10 rounded-3xl p-5 sm:p-6 backdrop-blur-xl">
-        <div>
-          <span className="inline-block px-3 py-1 mb-2 bg-amber-500/10 text-amber-300 rounded-full text-[10px] font-black uppercase tracking-widest border border-amber-500/20">
-            Daily Staking Yield
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            STAKING INCOME <span className="text-amber-400">HISTORY</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Daily distributed staking yield based on your staked amount &amp; lock period.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 bg-gradient-to-r from-[#0B0A1D]/90 via-purple-950/35 to-[#0B0A1D]/90 border border-purple-500/30 rounded-3xl p-5 sm:p-6 backdrop-blur-xl">
+        <div className="flex items-start sm:items-center gap-4">
+          <img
+            src="/safepal-coin.jpeg"
+            alt="SafePal Coin"
+            className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-purple-400/60 shadow-[0_0_20px_rgba(139,92,246,0.55)] shrink-0"
+          />
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="inline-block px-3 py-1 bg-purple-500/15 text-purple-300 rounded-full text-[10px] font-black uppercase tracking-widest border border-purple-400/30">
+                Daily SafePal Coin Yield
+              </span>
+              <span className="inline-block px-3 py-1 bg-amber-500/15 text-amber-300 rounded-full text-[10px] font-black uppercase tracking-wider border border-amber-400/30">
+                1$ = 1 SafePal Coin (SFP)
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              STAKING INCOME <span className="text-amber-400">HISTORY</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1">
+              Daily distributed SafePal Coin staking yield based on your staked coin value &amp; lock period.
+            </p>
+          </div>
         </div>
 
         <div className="bg-slate-950/70 p-1 rounded-2xl border border-white/10 flex self-start sm:self-auto shrink-0">

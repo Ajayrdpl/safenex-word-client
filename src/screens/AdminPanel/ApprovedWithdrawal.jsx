@@ -139,16 +139,28 @@ const ApprovedWithdrawal = () => {
       header: "Withdrawal",
       accessor: "investment",
       cell: (row) => (
-        <span className="font-medium text-white">$ {row?.investment}</span>
+        <span className="font-medium text-white text-nowrap">
+          {row?.investment} {row?.currency || "USDT"}
+          {row?.withdrawalType ? ` (${row.withdrawalType})` : ""}
+        </span>
       ),
     },
     {
-      header: "Gas Fees",
+      header: "Net Payout",
+      accessor: "netAmount",
+      cell: (row) => (
+        <span className="font-semibold text-emerald-400 text-nowrap">
+          {Number(row?.netAmount ?? Math.max(0, (row?.investment || 0) - (row?.gasFee || 0))).toFixed(2)} {row?.currency || "USDT"}
+        </span>
+      ),
+    },
+    {
+      header: "Admin Fee",
       accessor: "gasFee",
       cell: (row) => {
         const gasFee = row?.gasFee ?? 0;
         return (
-          <span className="font-medium text-white">
+          <span className="font-medium text-white text-nowrap">
             $ {Number(gasFee).toFixed(2)}
           </span>
         );
@@ -298,16 +310,19 @@ const ApprovedWithdrawal = () => {
               />
             </div>
 
-            <div className="py-2 flex items-center justify-center flex-col">
-              <p>Total Amount : ${selectedWithdrawal?.investment}</p>
-              <p>Gas Fees : ${Number(selectedWithdrawal?.gasFee ?? 0).toFixed(2)}</p>
-              <p>
-                Withdrawal amount : $
+            <div className="py-2 flex items-center justify-center flex-col text-sm space-y-1">
+              <p>Type: <strong>{selectedWithdrawal?.withdrawalType || "Income"}</strong></p>
+              <p>Currency: <strong>{selectedWithdrawal?.currency || "USDT"}</strong></p>
+              <p>Requested: {selectedWithdrawal?.investment} {selectedWithdrawal?.currency || "USDT"}</p>
+              <p>Admin Fee (10%): ${Number(selectedWithdrawal?.gasFee ?? 0).toFixed(2)}</p>
+              <p className="font-bold text-emerald-700">
+                Pay Net Amount:{" "}
                 {selectedWithdrawal?.netAmount
                   ? Number(selectedWithdrawal.netAmount).toFixed(2)
                   : selectedWithdrawal?.investment
                   ? (selectedWithdrawal.investment - (selectedWithdrawal.gasFee ?? 0)).toFixed(2)
-                  : "0"}
+                  : "0"}{" "}
+                {selectedWithdrawal?.currency || "USDT"}
               </p>
             </div>
 

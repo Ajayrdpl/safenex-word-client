@@ -149,7 +149,7 @@ const RequestWithdrawal = () => {
 
       if (res?.success) {
         toast.success(
-          res?.message || "Withdrawal completed successfully! Funds sent to your wallet."
+          res?.message || "Withdrawal request submitted! Funds will be sent after Admin approval."
         );
         setAmount("");
         await fetchWithdrawalData();
@@ -636,7 +636,7 @@ const RequestWithdrawal = () => {
           </div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
-            <span>Payout: <strong className="text-slate-200">Instant (BEP-20)</strong></span>
+            <span>Payout: <strong className="text-slate-200">Admin Manual Approval</strong></span>
           </div>
         </div>
       </div>

@@ -305,7 +305,12 @@ export const AddUserFund = async (payload) => {
     const response = await Axios.post(`${adminApi}/fund/add`, payload);
     return response?.data;
   } catch (error) {
-    return { success: false, message: error.message || "API error" };
+    return (
+      error?.response?.data || {
+        success: false,
+        message: error.message || "API error",
+      }
+    );
   }
 };
 
@@ -335,7 +340,12 @@ export const addFundAcceptReject = async (id, payload) => {
     );
     return response?.data;
   } catch (error) {
-    return error;
+    return (
+      error?.response?.data || {
+        success: false,
+        message: error.message || "API error",
+      }
+    );
   }
 };
 

@@ -281,9 +281,25 @@ const InvestmentModal = ({ plan, onClose }) => {
         )}
 
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-2xl font-bold text-white">
-            Invest in {MainContent.appName}
-          </h2>
+          <div className="flex items-center gap-3">
+            {isStakingPlan && (
+              <img
+                src="/safepal-coin.jpeg"
+                alt="SafePal Coin"
+                className="w-11 h-11 rounded-full object-cover border-2 border-purple-400/60 shadow-[0_0_18px_rgba(139,92,246,0.55)] shrink-0"
+              />
+            )}
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-white">
+                {isStakingPlan ? "Stake SafePal Coin" : `Invest in ${MainContent.appName}`}
+              </h2>
+              {isStakingPlan && (
+                <span className="text-[11px] font-semibold text-amber-300">
+                  1$ = 1 SafePal Coin (SFP) • Fixed Staking
+                </span>
+              )}
+            </div>
+          </div>
           <button
             onClick={!isLoading ? onClose : undefined}
             className={`text-slate-400 hover:text-white text-xl ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
@@ -296,13 +312,17 @@ const InvestmentModal = ({ plan, onClose }) => {
         <div className="space-y-4">
           <div className="text-sm text-slate-400">
             <span className="font-semibold text-white">
-              Minimum Investment: {getMoneySymbol()}{actualMinimum}
+              {isStakingPlan
+                ? `Minimum Stake: ${actualMinimum} SFP (${getMoneySymbol()}${actualMinimum})`
+                : `Minimum Investment: ${getMoneySymbol()}${actualMinimum}`}
             </span>
           </div>
 
           <div>
-            <label className="text-sm text-slate-400 mb-2 block">
-              {isStakingPlan ? `Stake Amount (${getMoneySymbol()} in multiples of 10)` : `Investment Amount (${getMoneySymbol()})`}
+            <label className="text-sm text-slate-300 mb-2 block">
+              {isStakingPlan
+                ? `Stake SafePal Coin (1$ = 1 SFP, multiples of 10 SFP)`
+                : `Investment Amount (${getMoneySymbol()})`}
             </label>
             <div className="flex items-center gap-2">
               {isStakingPlan && (
@@ -343,9 +363,20 @@ const InvestmentModal = ({ plan, onClose }) => {
                 Minimum investment amount is {getMoneySymbol()}{actualMinimum}
               </p>
             )}
+            {isStakingPlan && amount !== "" && numberAmount >= 10 && (
+              <div className="mt-2 flex items-center justify-between px-3 py-1.5 rounded-lg bg-purple-500/15 border border-purple-400/30 text-xs">
+                <span className="text-purple-200 font-semibold flex items-center gap-1.5">
+                  <img src="/safepal-coin.jpeg" alt="SFP" className="w-4 h-4 rounded-full object-cover" />
+                  {numberAmount} SafePal Coin (SFP)
+                </span>
+                <span className="text-amber-300 font-bold">
+                  = {getMoneySymbol()}{numberAmount.toFixed(2)} USDT
+                </span>
+              </div>
+            )}
             {isStakingPlan && amount !== "" && numberAmount >= 10 && numberAmount % 10 !== 0 && (
               <p className="text-red-400 text-xs mt-1.5">
-                Amount must be in multiples of {getMoneySymbol()}10 (e.g. {getMoneySymbol()}10, {getMoneySymbol()}20, {getMoneySymbol()}30)
+                Coin stake must be in multiples of 10 SFP (e.g. 10, 20, 30 SFP)
               </p>
             )}
           </div>
@@ -397,32 +428,41 @@ const InvestmentModal = ({ plan, onClose }) => {
           )}
 
           <div className="text-xs text-slate-400 p-3 bg-slate-900/50 rounded-lg leading-relaxed">
-            You are investing{" "}
-            <strong className="text-white">
-              {getMoneySymbol()}{amount || 0}
-            </strong>{" "}
-            in <strong className="text-white">{plan.title}</strong>.
             {isStakingPlan ? (
               <>
-                {" "}Your principal will remain{" "}
+                You are staking{" "}
+                <strong className="text-purple-300">
+                  {amount || 0} SafePal Coin ({getMoneySymbol()}{amount || 0})
+                </strong>{" "}
+                in <strong className="text-white">{plan.title}</strong>. Your principal will remain{" "}
                 <strong className="text-amber-300">locked for {plan.lockPeriod || plan.duration} days</strong>{" "}
                 while monthly staking income is paid. Once the lock duration completes, you can withdraw principal after Admin approval.
               </>
             ) : (
-              <> Returns are calculated based on monthly trading income.</>
+              <>
+                You are investing{" "}
+                <strong className="text-white">
+                  {getMoneySymbol()}{amount || 0}
+                </strong>{" "}
+                in <strong className="text-white">{plan.title}</strong>. Returns are calculated based on monthly trading income.
+              </>
             )}
           </div>
 
           <button
             onClick={handleConnectAndPayment}
             disabled={!isAmountValid || isLoading}
-            className={`w-full p-3 rounded-xl font-semibold text-lg transition-colors shadow-lg ${!isAmountValid || isLoading
+            className={`w-full p-3 rounded-xl font-semibold text-lg transition-all shadow-lg cursor-pointer ${!isAmountValid || isLoading
               ? "bg-slate-700 text-slate-400 cursor-not-allowed"
+              : isStakingPlan
+              ? "bg-gradient-to-r from-[#7C3AED] via-[#2563EB] to-[#06B6D4] text-white border border-cyan-300/40 hover:brightness-110 shadow-purple-600/30"
               : "bg-blue-600 text-white hover:bg-blue-500 shadow-blue-600/30"
               }`}
           >
             {isLoading ? 'Processing...' : (!isAmountValid
-              ? `Minimum ${getMoneySymbol()}${actualMinimum} Required`
+              ? `Minimum ${isStakingPlan ? `${actualMinimum} SFP (${getMoneySymbol()}${actualMinimum})` : `${getMoneySymbol()}${actualMinimum}`} Required`
+              : isStakingPlan
+              ? `Stake ${amount} SFP (${getMoneySymbol()}${amount})`
               : `Confirm ${getMoneySymbol()}${amount}`
             )}
           </button>
