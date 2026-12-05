@@ -190,11 +190,11 @@ const Header3 = ({ onMenuClick }) => {
               <p className="text-sm text-muted">
                 {maskWalletAddress(userInfo?.account)}
               </p>
-              {(userInfo?.sponsor?.id || userInfo?.sponsor) && (
+              {userInfo?.sponsor?.id && (
                 <p className="text-xs text-gold mt-1.5 font-medium flex items-center gap-1">
                   <i className="fa-solid fa-user-check text-[10px]"></i>
-                  Sponsor: {userInfo?.sponsor?.id || (typeof userInfo?.sponsor === 'string' ? userInfo.sponsor : 'Root')}
-                  {userInfo?.sponsor?.username ? ` (${userInfo?.sponsor?.username})` : ''}
+                  Sponsor: {userInfo.sponsor.id}
+                  {userInfo?.sponsor?.username ? ` (${userInfo.sponsor.username})` : ''}
                 </p>
               )}
             </div>

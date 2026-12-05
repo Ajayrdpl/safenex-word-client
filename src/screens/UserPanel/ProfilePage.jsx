@@ -51,8 +51,8 @@ const ProfilePage = () => {
       id: activeUser?.id,
       walletAddress: activeUser?.account,
       username: activeUser?.username,
-      sponsorId: sponsorId || "Root User (Direct)",
-      sponsorUsername: sponsorUsername || (sponsorId ? "Safenex Member" : "Direct Admin"),
+      sponsorId: sponsorId || "",
+      sponsorUsername: sponsorUsername || "",
       email: activeUser?.email || "",
       mobile: activeUser?.mobile || "",
       country: activeUser?.country || "",
@@ -168,30 +168,36 @@ const ProfileContent = ({ profileData, setProfileData }) => {
             className="w-full bg-slate-900/80 border border-slate-700 rounded-lg py-2.5 px-3 text-slate-400 cursor-not-allowed capitalize"
           />
         </div>
-        <div>
-          <label className="text-sm text-gold mb-2 flex items-center gap-1.5 font-medium">
-            <i className="fa-solid fa-user-check text-xs"></i>
-            Sponsor ID / Code
-          </label>
-          <input
-            type="text"
-            value={profileData?.sponsorId || "Root User (Direct)"}
-            readOnly
-            className="w-full bg-slate-900/80 border border-gold/40 rounded-lg py-2.5 px-3 text-gold font-semibold cursor-not-allowed"
-          />
-        </div>
-        <div>
-          <label className="text-sm text-gold mb-2 flex items-center gap-1.5 font-medium">
-            <i className="fa-solid fa-id-badge text-xs"></i>
-            Sponsor Username
-          </label>
-          <input
-            type="text"
-            value={profileData?.sponsorUsername || "—"}
-            readOnly
-            className="w-full bg-slate-900/80 border border-gold/40 rounded-lg py-2.5 px-3 text-hero-primary font-semibold cursor-not-allowed capitalize"
-          />
-        </div>
+        {profileData?.sponsorId && (
+          <>
+            <div>
+              <label className="text-sm text-gold mb-2 flex items-center gap-1.5 font-medium">
+                <i className="fa-solid fa-user-check text-xs"></i>
+                Sponsor ID / Code
+              </label>
+              <input
+                type="text"
+                value={profileData.sponsorId}
+                readOnly
+                className="w-full bg-slate-900/80 border border-gold/40 rounded-lg py-2.5 px-3 text-gold font-semibold cursor-not-allowed"
+              />
+            </div>
+            {profileData?.sponsorUsername && (
+              <div>
+                <label className="text-sm text-gold mb-2 flex items-center gap-1.5 font-medium">
+                  <i className="fa-solid fa-id-badge text-xs"></i>
+                  Sponsor Username
+                </label>
+                <input
+                  type="text"
+                  value={profileData.sponsorUsername}
+                  readOnly
+                  className="w-full bg-slate-900/80 border border-gold/40 rounded-lg py-2.5 px-3 text-hero-primary font-semibold cursor-not-allowed capitalize"
+                />
+              </div>
+            )}
+          </>
+        )}
         {profileData?.email && (
           <div>
             <label className="text-sm text-slate-400 mb-2 block">

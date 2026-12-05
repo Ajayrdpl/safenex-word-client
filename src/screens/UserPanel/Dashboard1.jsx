@@ -266,12 +266,6 @@ const Dashboard1 = () => {
     // },
   ];
 
-  const sponsorId =
-    userInfo?.sponsor?.id ||
-    totalIncome?.user?.sponsor?.id ||
-    (typeof userInfo?.sponsor === "string" ? userInfo?.sponsor : null);
-  const sponsorUsername =
-    userInfo?.sponsor?.username || totalIncome?.user?.sponsor?.username;
   const isIdActive = Boolean(
     userInfo?.active?.isActive || totalIncome?.user?.active?.isActive
   );
@@ -302,20 +296,6 @@ const Dashboard1 = () => {
               <span className="text-delft-blue">•</span>
               <span>Level: <strong className="text-gold">Level {Number(totalIncome?.user?.currentLevel ?? 0)}</strong></span>
             </p>
-          </div>
-          <div className="flex items-center gap-3 bg-space-cadet/60 border border-gold/30 rounded-xl px-4 py-3">
-            <div className="w-10 h-10 rounded-lg bg-gold/15 flex items-center justify-center text-gold border border-gold/30">
-              <i className="fa-solid fa-user-shield text-lg"></i>
-            </div>
-            <div>
-              <p className="text-xs text-hero-secondary">Sponsored By</p>
-              <p className="text-sm font-bold text-gold tracking-wide capitalize">
-                {sponsorUsername || (sponsorId ? "Safenex Member" : "Direct Admin")}
-              </p>
-              <p className="text-[11px] text-hero-secondary font-mono">
-                Code: <strong className="text-hero-primary">{sponsorId || "Root User"}</strong>
-              </p>
-            </div>
           </div>
         </div>
       )}

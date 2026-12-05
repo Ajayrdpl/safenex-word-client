@@ -17,7 +17,6 @@ const ProfileCard = ({ dashboardUser }) => {
   const reduxUser = useSelector((state) => state?.isLoggedUser?.data);
   const [profileUser, setProfileUser] = useState(null);
   const [copiedText1, setCopiedText1] = useState(false);
-  const [copiedSponsor, setCopiedSponsor] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -38,11 +37,6 @@ const ProfileCard = ({ dashboardUser }) => {
   }, []);
 
   const user = profileUser || reduxUser;
-  const sponsor = user?.sponsor || dashboardUser?.sponsor;
-  const sponsorId =
-    sponsor?.id ||
-    (typeof sponsor === "string" ? sponsor : null);
-  const sponsorUsername = sponsor?.username;
   const isIdActive = Boolean(
     user?.active?.isActive || dashboardUser?.active?.isActive
   );
@@ -87,50 +81,6 @@ const ProfileCard = ({ dashboardUser }) => {
         {user?.username || "Investor"}
       </h3>
       <p className="text-xs text-hero-secondary mb-3">Your Personal Profile</p>
-
-      {/* Sponsor Details Highlight Card */}
-      <div className="w-full bg-space-cadet/50 border border-gold/30 rounded-xl p-3 my-2 space-y-2">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-hero-secondary flex items-center gap-1.5 font-medium">
-            <i className="fa-solid fa-id-badge text-gold"></i>
-            Sponsor Username:
-          </span>
-          <span className="font-bold text-hero-primary capitalize">
-            {sponsorUsername || (sponsorId ? "Safenex Member" : "Direct Admin")}
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-hero-secondary flex items-center gap-1.5 font-medium">
-            <i className="fa-solid fa-user-check text-gold"></i>
-            Sponsor Code:
-          </span>
-          <div className="flex items-center gap-1.5">
-            <span className="font-bold text-gold tracking-wide">
-              {sponsorId || "Root User"}
-            </span>
-            {sponsorId && (
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(sponsorId);
-                  setCopiedSponsor(true);
-                  toast.success("Sponsor ID copied!");
-                  setTimeout(() => setCopiedSponsor(false), 2000);
-                }}
-                className="text-hero-secondary hover:text-gold transition-colors p-0.5 cursor-pointer"
-                title="Copy Sponsor ID"
-              >
-                {copiedSponsor ? (
-                  <TbCopyCheck className="w-3.5 h-3.5 text-gold" />
-                ) : (
-                  <TbCopy className="w-3.5 h-3.5" />
-                )}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
 
       <hr className="w-full border-delft-blue my-3" />
 
