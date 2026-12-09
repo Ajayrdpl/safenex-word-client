@@ -665,6 +665,15 @@ export const getAdminStakingIncomeHistory = async () => {
   }
 };
 
+export const getAdminStakingLevelIncomeHistory = async () => {
+  try {
+    const response = await Axios.get(`${adminApi}/staking-level-income-history`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message };
+  }
+};
+
 export const getAdminStakedInvestments = async () => {
   try {
     const response = await Axios.get(`${adminApi}/staked-investments`);

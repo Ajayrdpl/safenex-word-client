@@ -33,8 +33,8 @@ const incomeOverview = [
   {
     id: 4,
     title: "Fixed Staking Yield",
-    nature: "180D – 5 Years Lock",
-    desc: "Lock assets and earn 5% to 13% monthly fixed staking yield; principal withdraws after lock completion & Admin approval.",
+    nature: "360D – 5 Years Lock",
+    desc: "Stake once starting at 360 Days (8%/mo) up to 5 Years (13%/mo), credited daily (Monthly ÷ 30) plus 5-level 15% Staking Level Income.",
     icon: Lock,
   },
   {
@@ -67,15 +67,12 @@ const levelIncome = [
 ];
 
 const stakingPlans = [
-  { period: "180 Days", monthly: "5% / month", total: "~30%" },
-  { period: "360 Days", monthly: "6% / month", total: "~72%" },
-  { period: "540 Days", monthly: "7% / month", total: "~98%" },
-  { period: "720 Days", monthly: "8% / month", total: "~136%" },
-  { period: "1 Year", monthly: "9% / month", total: "~180%" },
-  { period: "2 Years", monthly: "10% / month", total: "~240%" },
-  { period: "3 Years", monthly: "11% / month", total: "~316%" },
-  { period: "4 Years", monthly: "12% / month", total: "~416%" },
-  { period: "5 Years", monthly: "13% / month", total: "~520%" },
+  { period: "360 Days", monthly: "8% / month", total: "~96%" },
+  { period: "540 Days", monthly: "9% / month", total: "~162%" },
+  { period: "720 Days", monthly: "10% / month", total: "~240%" },
+  { period: "3 Years", monthly: "11% / month", total: "~396%" },
+  { period: "4 Years", monthly: "12% / month", total: "~576%" },
+  { period: "5 Years", monthly: "13% / month", total: "~780%" },
 ];
 
 const achievementRewards = [
@@ -284,17 +281,17 @@ const SafenexIncomePlan = () => {
                   </span>
                 </div>
                 <h3 className="text-xl sm:text-3xl font-bold text-blue-300">
-                  SafePal Coin Fixed Staking Yield
+                  SafePal Coin Fixed Staking Yield &amp; 5-Level Bonus (15%)
                 </h3>
                 <p className="text-xs sm:text-sm text-white/65 mt-2">
-                  Stake SafePal Coin (1$ = 1 SFP) to earn 5% – 13% monthly staking income. Locked principal unlocks after duration completion with Admin approval.
+                  Stake SafePal Coin (1$ = 1 SFP) starting from 360 Days (8%/mo) &amp; 540 Days (9%/mo), credited daily (Monthly ÷ 30). Sponsors earn 5-level commission on Staking ROI: L1 (5%), L2 (4%), L3 (3%), L4 (2%), L5 (1%).
                 </p>
               </div>
               <div className="max-w-4xl mx-auto overflow-x-auto rounded-2xl border border-white/10">
                 <div className="min-w-[340px]">
                   <div className="grid grid-cols-3 bg-white/10 px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-blue-300">
                     <div>Lock Period</div>
-                    <div className="text-center">Monthly Income</div>
+                    <div className="text-center">Monthly Staking Income</div>
                     <div className="text-right">Total Return</div>
                   </div>
                   {stakingPlans.map((plan, idx) => (
@@ -312,6 +309,23 @@ const SafenexIncomePlan = () => {
                     </div>
                   ))}
                 </div>
+              </div>
+              <div className="max-w-4xl mx-auto mt-5 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                {[
+                  { lvl: "Level 1", pct: "5%" },
+                  { lvl: "Level 2", pct: "4%" },
+                  { lvl: "Level 3", pct: "3%" },
+                  { lvl: "Level 4", pct: "2%" },
+                  { lvl: "Level 5", pct: "1%" },
+                ].map((item) => (
+                  <div
+                    key={item.lvl}
+                    className="rounded-xl border border-violet-400/25 bg-violet-500/10 px-3 py-2.5 text-center"
+                  >
+                    <span className="block text-[11px] text-slate-300">{item.lvl}</span>
+                    <span className="text-sm font-extrabold text-amber-300">{item.pct} of ROI</span>
+                  </div>
+                ))}
               </div>
             </div>
           )}

@@ -48,7 +48,17 @@ Axios.interceptors.response.use(
   (error) => {
     if (error.response) {
       const status = error.response.status;
-      const message = error.response?.data?.message || error.response?.data?.error || "";
+      const rawMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error?.message ||
+        error.response?.data?.error ||
+        "";
+      const message =
+        typeof rawMessage === "string"
+          ? rawMessage
+          : typeof rawMessage?.message === "string"
+          ? rawMessage.message
+          : String(rawMessage || "");
       const messageLower = message.toLowerCase();
 
       // Only logout on authentication errors (401, 403) or specific auth-related messages

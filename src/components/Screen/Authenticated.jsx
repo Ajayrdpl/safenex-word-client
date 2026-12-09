@@ -56,7 +56,9 @@ import RoyaltyClubIncome from "../../screens/UserPanel/RoyaltyClubIncome";
 import RoyaltyClubManagement from "../../screens/AdminPanel/RoyaltyClubManagement";
 import StakingPlans from "../../screens/UserPanel/StakingPlans";
 import UserStakingIncomeHistory from "../../screens/UserPanel/UserStakingIncomeHistory";
+import UserStakingLevelIncome from "../../screens/UserPanel/UserStakingLevelIncome";
 import AdminStakingIncomeHistory from "../../screens/AdminPanel/AdminStakingIncomeHistory";
+import AdminStakingLevelIncomeHistory from "../../screens/AdminPanel/AdminStakingLevelIncomeHistory";
 import AddFund from "../../screens/AdminPanel/AddFund";
 import AddFundHistory from "../../screens/AdminPanel/AddFundHistory";
 import UserFundRequest from "../../screens/AdminPanel/UserFundRequest";
@@ -264,6 +266,10 @@ const Authenticated = () => {
               element={<UserStakingIncomeHistory />}
             />
             <Route
+              path={AuthenticatedUserRouters.STAKING_LEVEL_INCOME}
+              element={<UserStakingLevelIncome />}
+            />
+            <Route
               path={AuthenticatedUserRouters.ROYALTY_CLUB_INCOME}
               element={<RoyaltyClubIncome />}
             />
@@ -364,6 +370,10 @@ const Authenticated = () => {
             <Route
               path={AuthenticatedAdminRouters.STAKING_INCOME_HISTORY}
               element={<AdminStakingIncomeHistory />}
+            />
+            <Route
+              path={AuthenticatedAdminRouters.STAKING_LEVEL_INCOME_HISTORY}
+              element={<AdminStakingLevelIncomeHistory />}
             />
             <Route
               path={AuthenticatedAdminRouters.ROYALTY_CLUB_INCOME}

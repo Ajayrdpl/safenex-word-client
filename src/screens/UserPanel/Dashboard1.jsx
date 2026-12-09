@@ -21,6 +21,7 @@ import {
 } from "../../constants/routes";
 import aiTradeBg from "../../assets/Landing/ai-trade.jpg";
 import UserActivityProgress from "../../components/Screen/UserPanel/UserActivityProgress";
+import SafePalLiveMarketCard from "../../components/Screen/UserPanel/SafePalLiveMarketCard";
 import { Bot, TrendingUp } from "lucide-react";
 
 const Dashboard1 = () => {
@@ -298,6 +299,23 @@ const Dashboard1 = () => {
             </p>
           </div>
         </div>
+      )}
+
+      {role === "USER" && (
+        <SafePalLiveMarketCard
+          totalInvestment={Number(totalIncome?.user?.investment ?? userInfo?.investment ?? 0)}
+          currentIncome={Number(
+            totalIncome?.data?.currentIncome ??
+              userInfo?.incomeDetails?.income?.currentIncome ??
+              totalIncome?.incomes?.total ??
+              0
+          )}
+          totalIncome={Number(
+            totalIncome?.incomes?.total ??
+              totalIncome?.data?.totalIncome ??
+              0
+          )}
+        />
       )}
 
       {role === "USER" && (

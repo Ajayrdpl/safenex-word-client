@@ -455,6 +455,15 @@ const Sidebar = ({ isOpen, onClose }) => {
                 }}
               />
               <NavLink
+                to={AuthenticatedUserRouters.STAKING_LEVEL_INCOME}
+                icon="fa-solid fa-sitemap"
+                text="Staking Level Income"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null); // close all dropdowns on link click
+                }}
+              />
+              <NavLink
                 to={AuthenticatedUserRouters.REFERRAL_INCOME_HISTORY}
                 icon="fa-solid fa-users"
                 text="Direct Referral Income"
@@ -685,6 +694,15 @@ const Sidebar = ({ isOpen, onClose }) => {
                 to={AuthenticatedAdminRouters.STAKING_INCOME_HISTORY}
                 icon="fa-solid fa-coins"
                 text="Staking Income"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null); // close all dropdowns on link click
+                }}
+              />
+              <NavLink
+                to={AuthenticatedAdminRouters.STAKING_LEVEL_INCOME_HISTORY}
+                icon="fa-solid fa-sitemap"
+                text="Staking Level Income"
                 onClose={() => {
                   onClose();
                   setOpenDropdown(null); // close all dropdowns on link click

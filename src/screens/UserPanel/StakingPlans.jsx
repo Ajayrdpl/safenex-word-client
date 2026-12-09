@@ -63,10 +63,10 @@ const StakingPlans = () => {
         features: [
           plan.monthlyRoiMin
             ? `Monthly Staking Income: ${plan.monthlyRoiMin}% / mo`
-            : `${plan.dailyRoi}% Daily Yield`,
+            : `${plan.dailyRoi}% Yield`,
           `Approx Total Return: ~${plan.totalRoi || 0}%`,
+          `5-Level Staking Level Income: 15% Share`,
           `Lock Period: ${plan.lockPeriod || plan.duration} Days`,
-          `Withdraw principal after Admin approval`,
         ],
         isPlan: true,
       }));
@@ -127,7 +127,6 @@ const StakingPlans = () => {
           <span className="text-emerald-400 font-bold">
             {row.monthlyRoiMin}% / month
           </span>
-          <span className="block text-[10px] text-slate-400">{row.dailyRoi}% daily payout</span>
         </div>
       ),
     },
@@ -237,9 +236,6 @@ const StakingPlans = () => {
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-none">
               SAFEPAL COIN <span className="text-amber-400">STAKING</span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1.5">
-              Stake your SafePal Coin (1$ = 1 SFP) for 180 Days to 5 Years and earn 5% – 13% monthly staking yield. Principal unlocks after maturity &amp; Admin approval.
-            </p>
           </div>
         </div>
 

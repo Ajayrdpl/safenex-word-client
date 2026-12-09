@@ -84,15 +84,14 @@ const UserStakingIncomeHistory = () => {
       ),
     },
     {
-      header: "Yield (%)",
+      header: "Plan Rate",
       accessor: "percentage",
       cell: (row) => {
-        const daily = Number(row?.percentage ?? 0);
-        const monthly = (daily * 30).toFixed(2);
+        const monthlyFromPlan = Number(row?.plan?.monthlyRoiMin || 0);
+        const monthly = monthlyFromPlan > 0 ? monthlyFromPlan : Number((Number(row?.percentage ?? 0) * 30).toFixed(2));
         return (
           <div className="text-nowrap">
-            <span className="font-bold text-amber-300">{daily.toFixed(2)}%</span>
-            <span className="block text-[10px] text-slate-400">{monthly}% / mo</span>
+            <span className="font-bold text-amber-300">{monthly}% / month</span>
           </div>
         );
       },
