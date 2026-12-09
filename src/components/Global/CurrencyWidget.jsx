@@ -29,10 +29,9 @@ export default function CurrencyWidget({ amount = 1 }) {
   return (
     <div>
       <div>SafePal (SFP) price:</div>
-      <div>{Number(base.usd || 0).toFixed(6)} USD</div>
-      <div>{Number(base.inr || 0).toFixed(2)} INR</div>
+      <div>${Number(base.usd || 0).toFixed(6)} USD</div>
       <div>
-        Amount: {state.data.data?.amount} → {Number(converted.usd || 0).toFixed(6)} USD
+        Amount: {state.data.data?.amount} SFP → ${Number(converted.usd || 0).toFixed(6)} USD
       </div>
     </div>
   );

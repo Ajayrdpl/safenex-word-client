@@ -59,10 +59,7 @@ const SafePalLiveMarketCard = ({
   const hasChange = change24h !== null && change24h !== undefined;
   const isPositive = Number(change24h || 0) >= 0;
   const liveMarketUsd = Number(market?.current_price || 0);
-  const liveMarketInr =
-    market?.inr_price !== null && market?.inr_price !== undefined
-      ? Number(market.inr_price)
-      : null;
+  const sfpPerUsd = liveMarketUsd > 0 ? 1 / liveMarketUsd : 0;
 
   // User dashboard metrics in USD + live SafePal (SFP) market equivalent
   const investmentUsd = Number(totalInvestment || 0);
@@ -203,26 +200,8 @@ const SafePalLiveMarketCard = ({
           </div>
         </div>
 
-        {/* Real Live Market Price Pill + Refresh */}
+        {/* Refresh Button */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-2xl bg-gradient-to-r from-violet-950/70 via-slate-900/80 to-cyan-950/60 border border-cyan-400/30 px-4 py-2.5">
-            <span className="block text-[10px] uppercase tracking-wider font-bold text-cyan-300">
-              Live Market Price (1 SFP)
-            </span>
-            <span className="text-base sm:text-lg font-extrabold text-white">
-              {loading
-                ? "Syncing..."
-                : liveMarketUsd > 0
-                ? `$${liveMarketUsd.toFixed(6)}`
-                : "Unavailable"}
-              {liveMarketInr !== null && (
-                <span className="text-xs font-semibold text-amber-300 ml-2">
-                  (₹{liveMarketInr.toFixed(2)})
-                </span>
-              )}
-            </span>
-          </div>
-
           <button
             type="button"
             onClick={() => loadMarketData(true)}
@@ -339,12 +318,12 @@ const SafePalLiveMarketCard = ({
             </div>
 
             <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3">
-              <span className="text-[11px] text-slate-400 block">1 SFP Live (INR)</span>
+              <span className="text-[11px] text-slate-400 block">1 USD = Live SFP</span>
               <p className="text-sm sm:text-base font-bold text-cyan-300 mt-1">
                 {loading
                   ? "Loading..."
-                  : liveMarketInr !== null
-                  ? `₹${liveMarketInr.toFixed(2)}`
+                  : sfpPerUsd > 0
+                  ? `${sfpPerUsd.toFixed(2)} SFP`
                   : "Live USD Feed"}
               </p>
             </div>
@@ -376,8 +355,7 @@ const SafePalLiveMarketCard = ({
               <p className="text-[11px] text-slate-400">
                 Real-time SafePal Coin feed • Live Rate:{" "}
                 <strong className="text-amber-300">
-                  {liveMarketUsd > 0 ? `$${liveMarketUsd.toFixed(6)}` : "Syncing"}
-                  {liveMarketInr !== null ? ` (₹${liveMarketInr.toFixed(2)})` : ""}
+                  {liveMarketUsd > 0 ? `$${liveMarketUsd.toFixed(6)} USD` : "Syncing"}
                 </strong>
               </p>
             </div>
@@ -414,12 +392,7 @@ const SafePalLiveMarketCard = ({
                     Verified Live Price Feed (/api/sfp-price)
                   </p>
                   <p className="text-lg font-extrabold text-white">
-                    1 SFP = ${liveMarketUsd.toFixed(6)} USD{" "}
-                    {liveMarketInr !== null && (
-                      <span className="text-cyan-300 font-bold">
-                        / ₹{liveMarketInr.toFixed(2)} INR
-                      </span>
-                    )}
+                    1 SFP = ${liveMarketUsd.toFixed(6)} USD
                   </p>
                 </div>
               </div>
