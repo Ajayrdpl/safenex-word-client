@@ -6,8 +6,10 @@ import DataTable from "../../components/Screen/UserPanel/DataTable";
 import StatCard from "../../components/Screen/UserPanel/StatCard";
 import { getAdminStakingIncomeHistory } from "../../api/admin.api";
 import { isToday } from "../../utils/helper";
+import { useSfpRate } from "../../hooks/useSfpRate";
 
 const AdminStakingIncomeHistory = () => {
+  const { usdWithSfp } = useSfpRate();
   const [history, setHistory] = useState([]);
   const [totalIncome, setTotalIncome] = useState(0);
   const [todayTotal, setTodayTotal] = useState(0);
@@ -64,7 +66,7 @@ const AdminStakingIncomeHistory = () => {
       accessor: "level",
       cell: (row) => (
         <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 text-nowrap">
-          {row?.plan?.title || row?.level || "Fixed Stake"}
+          {row?.plan?.title || row?.level || "SafePal Staking"}
         </span>
       ),
       searchValue: (row) => row?.plan?.title || row?.level || "",
@@ -74,7 +76,7 @@ const AdminStakingIncomeHistory = () => {
       accessor: "amount",
       cell: (row) => (
         <span className="font-semibold text-white text-nowrap">
-          $ {Number(row?.amount ?? 0).toFixed(2)}
+          {usdWithSfp(row?.amount)}
         </span>
       ),
     },
@@ -96,7 +98,7 @@ const AdminStakingIncomeHistory = () => {
       accessor: "income",
       cell: (row) => (
         <span className="font-bold text-emerald-400 text-nowrap">
-          $ {Number(row?.income ?? 0).toFixed(2)}
+          {usdWithSfp(row?.income)}
         </span>
       ),
     },
@@ -130,12 +132,12 @@ const AdminStakingIncomeHistory = () => {
   const cardData = [
     {
       title: "Total Staking Income",
-      value: `$ ${Number(totalIncome).toFixed(2)}`,
+      value: usdWithSfp(totalIncome),
       icon: "https://img.icons8.com/3d-fluency/94/receive-cash.png",
     },
     {
       title: "Today's Staking Income",
-      value: `$ ${Number(todayTotal).toFixed(2)}`,
+      value: usdWithSfp(todayTotal),
       icon: "https://img.icons8.com/3d-fluency/94/sales-performance.png",
     },
     {

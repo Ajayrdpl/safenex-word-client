@@ -1,13 +1,18 @@
 import { Axios } from "../constants/mainContent";
 
 const userApi = "/user";
-const adminApi = "/admin";
+
+const toFailure = (error) => ({
+  success: false,
+  message: error?.response?.data?.message || error?.message || "Something went wrong",
+});
+
 export async function createUserApi(payload) {
   try {
     const response = await Axios.post(`${userApi}/register`, payload);
     return response?.data;
   } catch (error) {
-    return error;
+    return toFailure(error);
   }
 }
 
@@ -16,7 +21,7 @@ export async function loginUserApi(payload) {
     const response = await Axios.post(`${userApi}/login`, payload);
     return response?.data;
   } catch (error) {
-    return error;
+    return toFailure(error);
   }
 }
 

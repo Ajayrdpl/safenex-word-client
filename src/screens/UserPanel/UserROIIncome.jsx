@@ -9,8 +9,10 @@ import { useLocation } from "react-router-dom";
 import { isToday } from "../../utils/helper";
 import { AuthenticatedUserRouters } from "../../constants/routes";
 import StatCard from "../../components/Screen/UserPanel/StatCard";
+import { useSfpRate } from "../../hooks/useSfpRate";
 
 const UserROIIncome = () => {
+  const { usdWithSfp } = useSfpRate();
   const dispatch = useDispatch();
   const location = useLocation();
   const data = location.state;
@@ -31,7 +33,7 @@ const UserROIIncome = () => {
     },
     {
       title: "Total Staking Income",
-      value: `$ ${Number(totalStaking ?? 0).toFixed(2)}`,
+      value: usdWithSfp(totalStaking),
       icon: "https://img.icons8.com/3d-fluency/94/coins.png",
     },
   ];
@@ -106,7 +108,9 @@ const UserROIIncome = () => {
       accessor: "amount",
       cell: (row) => (
         <span className={`font-medium ${amountColor}`}>
-          $ {(row?.income ?? row?.amount ?? 0).toFixed(2)}
+          {label === "Staking Income"
+            ? usdWithSfp(row?.income ?? row?.amount)
+            : `$ ${(row?.income ?? row?.amount ?? 0).toFixed(2)}`}
         </span>
       ),
     },

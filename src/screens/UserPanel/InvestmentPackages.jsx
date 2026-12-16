@@ -1,19 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Axios } from '../../constants/mainContent';
-import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
+import { AuthenticatedUserRouters } from '../../constants/routes';
 
 const InvestmentPackages = () => {
+  const navigate = useNavigate();
   const [packages, setPackages] = useState({ tradingSlabs: [], stakingPlans: [] });
   const [userInvestments, setUserInvestments] = useState({ investments: [], summary: {} });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('packages');
-  const [selectedPackage, setSelectedPackage] = useState(null);
-  const [investmentForm, setInvestmentForm] = useState({
-    amount: '',
-    appliedROI: '',
-    lockDays: ''
-  });
-
   useEffect(() => {
     fetchPackages();
     fetchUserInvestments();
@@ -40,26 +35,6 @@ const InvestmentPackages = () => {
       console.error('Error fetching investments:', error);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleInvestment = async (type) => {
-    try {
-      const endpoint = type === 'TRADING' ? '/packages/trading' : '/packages/staking';
-      const payload = type === 'TRADING'
-        ? { amount: parseFloat(investmentForm.amount), appliedROI: parseFloat(investmentForm.appliedROI) }
-        : { amount: parseFloat(investmentForm.amount), lockDays: parseInt(investmentForm.lockDays) };
-
-      const response = await Axios.post(endpoint, payload);
-
-      if (response.data.success) {
-        toast.success(`${type === 'TRADING' ? 'Trading' : 'Staking'} investment created successfully!`);
-        setSelectedPackage(null);
-        setInvestmentForm({ amount: '', appliedROI: '', lockDays: '' });
-        fetchUserInvestments();
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Investment failed');
     }
   };
 
@@ -134,7 +109,7 @@ const InvestmentPackages = () => {
                       </div>
 
                       <button
-                        onClick={() => setSelectedPackage({ type: 'TRADING', data: slab })}
+                        onClick={() => navigate(AuthenticatedUserRouters.INVESTMENT_PLANS)}
                         className="w-full mt-4 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"
                       >
                         Invest Now
@@ -148,7 +123,7 @@ const InvestmentPackages = () => {
             {/* Staking Packages */}
             <div>
               <h2 className="text-2xl font-bold text-gray-900 mb-6">
-                🔹 Fixed Staking Investment (Time Lock Based)
+                🔹 SafePal Staking (365 Days Lock)
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {packages.stakingPlans.map((plan, index) => (
@@ -175,7 +150,7 @@ const InvestmentPackages = () => {
                       </div>
 
                       <button
-                        onClick={() => setSelectedPackage({ type: 'STAKING', data: plan })}
+                        onClick={() => navigate(AuthenticatedUserRouters.STAKING_PLANS)}
                         className="w-full mt-4 bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors"
                       >
                         Stake Now
@@ -312,84 +287,6 @@ const InvestmentPackages = () => {
           </div>
         )}
 
-        {/* Investment Modal */}
-        {selectedPackage && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                {selectedPackage.type === 'TRADING' ? 'Trading Investment' : 'Staking Investment'}
-              </h3>
-
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Investment Amount (USD)
-                  </label>
-                  <input
-                    type="number"
-                    value={investmentForm.amount}
-                    onChange={(e) => setInvestmentForm({ ...investmentForm, amount: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter amount"
-                    min="10"
-                  />
-                </div>
-
-                {selectedPackage.type === 'TRADING' && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Applied ROI (%)
-                    </label>
-                    <input
-                      type="number"
-                      value={investmentForm.appliedROI}
-                      onChange={(e) => setInvestmentForm({ ...investmentForm, appliedROI: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder={`${selectedPackage.data.minROI} - ${selectedPackage.data.maxROI}`}
-                      min={selectedPackage.data.minROI}
-                      max={selectedPackage.data.maxROI}
-                      step="0.1"
-                    />
-                  </div>
-                )}
-
-                {selectedPackage.type === 'STAKING' && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Lock Period
-                    </label>
-                    <input
-                      type="number"
-                      value={selectedPackage.data.lockDays}
-                      readOnly
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50"
-                    />
-                    <input
-                      type="hidden"
-                      value={selectedPackage.data.lockDays}
-                      onChange={(e) => setInvestmentForm({ ...investmentForm, lockDays: e.target.value })}
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="flex space-x-4 mt-6">
-                <button
-                  onClick={() => setSelectedPackage(null)}
-                  className="flex-1 py-2 px-4 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => handleInvestment(selectedPackage.type)}
-                  className="flex-1 py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  Invest
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

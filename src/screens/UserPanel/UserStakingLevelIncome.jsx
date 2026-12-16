@@ -7,6 +7,7 @@ import DataTable from "../../components/Screen/UserPanel/DataTable";
 import StatCard from "../../components/Screen/UserPanel/StatCard";
 import { getUserStakingLevelIncomeHistory } from "../../api/user.api";
 import { isToday } from "../../utils/helper";
+import { useSfpRate } from "../../hooks/useSfpRate";
 
 const STAKING_LEVEL_STRUCTURE = [
   { level: 1, percentage: 5 },
@@ -17,6 +18,7 @@ const STAKING_LEVEL_STRUCTURE = [
 ];
 
 const UserStakingLevelIncome = () => {
+  const { usdWithSfp } = useSfpRate();
   const dispatch = useDispatch();
   const [history, setHistory] = useState([]);
   const [totalIncome, setTotalIncome] = useState(0);
@@ -110,7 +112,7 @@ const UserStakingLevelIncome = () => {
       accessor: "amount",
       cell: (row) => (
         <span className="font-semibold text-cyan-300 text-nowrap">
-          ${Number(row?.amount || 0).toFixed(4)}
+          {usdWithSfp(row?.amount, 4)}
         </span>
       ),
     },
@@ -135,10 +137,7 @@ const UserStakingLevelIncome = () => {
           />
           <div>
             <span className="font-bold text-emerald-400 block">
-              + {Number(row?.income || 0).toFixed(4)} SFP
-            </span>
-            <span className="text-[10px] text-slate-400">
-              ≈ ${Number(row?.income || 0).toFixed(4)}
+              + {usdWithSfp(row?.income, 4)}
             </span>
           </div>
         </div>
@@ -158,12 +157,12 @@ const UserStakingLevelIncome = () => {
   const cardData = [
     {
       title: "Total Staking Level Income",
-      value: `${totalIncome.toFixed(4)} SFP ($${totalIncome.toFixed(2)})`,
+      value: usdWithSfp(totalIncome, 4),
       icon: "https://img.icons8.com/3d-fluency/94/layers.png",
     },
     {
       title: "Today's Staking Level Income",
-      value: `${todayTotal.toFixed(4)} SFP ($${todayTotal.toFixed(2)})`,
+      value: usdWithSfp(todayTotal, 4),
       icon: "https://img.icons8.com/3d-fluency/94/sales-performance.png",
     },
     {
@@ -261,7 +260,7 @@ const UserStakingLevelIncome = () => {
                 {tier.percentage}%
               </div>
               <p className="text-[11px] text-slate-400 mt-1">
-                Earned: <strong className="text-emerald-400">${tier.totalIncome.toFixed(4)}</strong> ({tier.payoutCount} tx)
+                Earned: <strong className="text-emerald-400">{usdWithSfp(tier.totalIncome, 4)}</strong> ({tier.payoutCount} tx)
               </p>
             </div>
           ))}

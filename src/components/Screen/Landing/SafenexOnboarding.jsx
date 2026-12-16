@@ -37,7 +37,7 @@ const onboardingSteps = [
     step: "05",
     icon: CheckCircle2,
     title: "Complete Registration & Login",
-    desc: "Enter your referral code, verify your sponsor, and register or log in effortlessly.",
+    desc: "Open your sponsor's referral link and sign with your wallet to register or log in.",
   },
   {
     step: "06",

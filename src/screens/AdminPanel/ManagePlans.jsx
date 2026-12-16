@@ -31,7 +31,7 @@ const ManagePlans = () => {
         monthlyRoiMax: "",
         dailyRoi: "",
         isStaked: false,
-        lockPeriod: 360,
+        lockPeriod: 365,
         status: true,
     });
 
@@ -48,7 +48,7 @@ const ManagePlans = () => {
                 title: plan.title,
                 min: plan.minAmount,
                 max: plan.maxAmount,
-                duration: plan.duration,
+                duration: plan.planType === "STAKING" ? 365 : plan.duration,
                 monthlyRoiMin: plan.monthlyRoiMin || 0,
                 monthlyRoiMax: plan.monthlyRoiMax || 0,
                 dailyRoi: plan.dailyRoi,
@@ -97,7 +97,7 @@ const ManagePlans = () => {
             monthlyRoiMax: plan.monthlyRoiMax || "",
             dailyRoi: plan.dailyRoi,
             isStaked: plan.isStaked || false,
-            lockPeriod: plan.lockPeriod || 360,
+            lockPeriod: plan.lockPeriod || 365,
             status: plan.status,
         });
     };
@@ -116,7 +116,7 @@ const ManagePlans = () => {
             monthlyRoiMax: "",
             dailyRoi: "",
             isStaked: false,
-            lockPeriod: 360,
+            lockPeriod: 365,
             status: true,
         });
     };
@@ -137,16 +137,12 @@ const ManagePlans = () => {
             if (name === "planType") {
                 if (value === "STAKING") {
                     next.isStaked = true;
-                    next.lockPeriod = prev.lockPeriod || 360;
-                    next.duration = prev.lockPeriod || 360;
+                    next.lockPeriod = 365;
+                    next.duration = 365;
                 } else if (value === "TRADING") {
                     next.isStaked = false;
                     next.duration = 30;
                 }
-            }
-
-            if (name === "lockPeriod" && next.isStaked) {
-                next.duration = Number(value);
             }
 
             if (name === "monthlyRoiMin" && value !== "") {
@@ -181,11 +177,11 @@ const ManagePlans = () => {
             title: formData.title,
             minAmount: parseFloat(formData.minAmount),
             maxAmount: formData.maxAmount ? parseFloat(formData.maxAmount) : 0,
-            duration: parseInt(formData.duration, 10),
             monthlyRoiMin: resolvedMonthlyMin,
             monthlyRoiMax: resolvedMonthlyMax,
             dailyRoi: resolvedDaily,
-            lockPeriod: isStakingPlan ? parseInt(formData.lockPeriod, 10) : 0,
+            duration: isStakingPlan ? 365 : formData.duration,
+            lockPeriod: isStakingPlan ? 365 : 0,
             status: Boolean(formData.status),
         };
 
@@ -468,16 +464,22 @@ const ManagePlans = () => {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1">
                                     <label className="text-sm text-slate-400">Duration (Days)</label>
-                                    <input
-                                        type="number"
-                                        name="duration"
-                                        value={formData.duration}
-                                        onChange={handleFormChange}
-                                        className="w-full p-2 rounded bg-slate-800 text-white border border-slate-700"
-                                        onKeyDown={(e) => ['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
-                                        onWheel={(e) => e.target.blur()}
-                                        min="0"
-                                    />
+                                    {formData.planType === "STAKING" ? (
+                                        <div className="w-full p-2 rounded bg-slate-800 text-white border border-slate-700">
+                                            365 Days (Fixed)
+                                        </div>
+                                    ) : (
+                                        <input
+                                            type="number"
+                                            name="duration"
+                                            value={formData.duration}
+                                            onChange={handleFormChange}
+                                            className="w-full p-2 rounded bg-slate-800 text-white border border-slate-700"
+                                            onKeyDown={(e) => ['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
+                                            onWheel={(e) => e.target.blur()}
+                                            min="0"
+                                        />
+                                    )}
                                 </div>
                                 <div className="space-y-1">
                                     <label className="text-sm text-slate-400">Daily ROI (%)</label>
@@ -530,16 +532,9 @@ const ManagePlans = () => {
                             {formData.planType === "STAKING" && (
                                 <div className="space-y-1 bg-blue-900/20 p-4 rounded-lg border border-blue-800">
                                     <label className="text-sm text-blue-400">Lock Period</label>
-                                    <select
-                                        name="lockPeriod"
-                                        value={formData.lockPeriod}
-                                        onChange={handleFormChange}
-                                        className="w-full p-2 rounded bg-slate-800 text-white border border-blue-700"
-                                    >
-                                        <option value="360">360 Days (1 Year • 6% / month)</option>
-                                        <option value="540">540 Days (1.5 Years • 7% / month)</option>
-                                        <option value="720">720 Days (2 Years • 8% / month)</option>
-                                    </select>
+                                    <div className="w-full p-2 rounded bg-slate-800 text-white border border-blue-700">
+                                        365 Days (Fixed)
+                                    </div>
                                     <p className="text-xs text-blue-300 mt-1">
                                         Users cannot withdraw funds during the lock period.
                                     </p>

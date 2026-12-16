@@ -1,4 +1,6 @@
 import { Axios } from "../constants/mainContent";
+import store from "../redux/store";
+import { saveAdminSession } from "../utils/adminSession";
 
 const adminApi = "/admin";
 
@@ -7,7 +9,10 @@ export const adminLogin = async (payload) => {
     const response = await Axios.post(`${adminApi}/login`, payload);
     return response?.data;
   } catch (error) {
-    return error;
+    return {
+      success: false,
+      message: error?.response?.data?.message || "Could not reach the server. Please try again.",
+    };
   }
 };
 
@@ -79,6 +84,7 @@ export async function updateUserDetails(id, payload) {
 export async function getUserDashboardAccess(id) {
   try {
     const response = await Axios.post(`${adminApi}/get-dashboard-access`, id);
+    if (response?.data?.success) saveAdminSession(store.getState().isLoggedUser);
     return response?.data;
   } catch (error) {
     return error?.response?.data;

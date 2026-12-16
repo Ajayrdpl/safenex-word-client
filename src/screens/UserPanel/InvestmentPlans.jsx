@@ -166,8 +166,8 @@ const InvestmentPlans = () => {
       icon: "fa-chart-line",
     },
     STAKING: {
-      title: "Fixed Staking Yield Plans",
-      description: "Lock your funds for fixed periods and earn steady monthly yield.",
+      title: "SafePal Coin Staking",
+      description: "Stake SafePal Coin for 365 days and earn monthly yield.",
       color: "text-amber-400",
       border: "border-amber-500/30",
       icon: "fa-lock",

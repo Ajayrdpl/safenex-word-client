@@ -3,11 +3,8 @@ import { useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
-import { getWalletAddress } from "../../utils/additionalFunc";
+import { connectWallet, signWalletAuth } from "../../utils/walletSignature";
 import {
-  emailValidator,
-  nameValidator,
-  phoneValidator,
   validateWalletAddress,
 } from "../../utils/inputValidator";
 import WalletOptionModal from "../../components/Screen/Landing/WalletOptionModal";
@@ -19,7 +16,9 @@ import {
   LandingRouters,
 } from "../../constants/routes";
 import { MainContent } from "../../constants/mainContent";
-import { User, Mail, Phone, MapPin, Key, Wallet, UserPlus } from "lucide-react";
+import { User, Wallet, UserPlus } from "lucide-react";
+
+const REFERRAL_KEY = "referralLink";
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -36,48 +35,36 @@ const RegisterPage = () => {
     walletAddress: "",
   });
 
+  // The referral comes only from the link. It is remembered for this tab,
+  // so going to another page and back does not lose it.
   useEffect(() => {
-    if (search) {
-      const urlParams = new URLSearchParams(search);
-      const referralCode = urlParams.get('referral') || urlParams.get('referralCode') || "";
-      setFormData((prev) => ({
-        ...prev,
-        referral: referralCode,
-      }));
-    }
-  }, [search]);
+    const urlParams = new URLSearchParams(search);
+    const fromLink = (urlParams.get("referral") || urlParams.get("referralCode") || "").trim();
+    if (fromLink) sessionStorage.setItem(REFERRAL_KEY, fromLink);
+    const referral = fromLink || sessionStorage.getItem(REFERRAL_KEY) || "";
+    setFormData((prev) => ({ ...prev, referral }));
 
-  useEffect(() => {
-    const fetchSponsor = async () => {
-      if (formData.referral && formData.referral.length >= 7) {
-        try {
-          const res = await getSponsorByReferralApi(formData.referral);
-          if (res?.success && res?.data?.isActive !== false) {
-            setSponsorName(res?.data?.username || "");
-            setSponsorActive(true);
-            setSponsorError("");
-          } else {
-            const msg =
-              res?.response?.data?.message ||
-              res?.message ||
-              "Invalid or inactive referral code";
-            setSponsorName("");
-            setSponsorActive(false);
-            setSponsorError(msg);
-          }
-        } catch (error) {
-          setSponsorName("");
-          setSponsorActive(false);
-          setSponsorError("Error fetching sponsor");
-        }
-      } else {
-        setSponsorName("");
-        setSponsorActive(false);
-        setSponsorError("");
-      }
+    if (!referral) {
+      setSponsorName("");
+      setSponsorActive(false);
+      setSponsorError("A referral link is required. Please open the link shared by your sponsor.");
+      return undefined;
+    }
+
+    let ignore = false;
+    getSponsorByReferralApi(referral).then((res) => {
+      if (ignore) return;
+      const valid = Boolean(res?.success);
+      setSponsorName(valid ? res.data?.username || "" : "");
+      setSponsorActive(valid);
+      setSponsorError(
+        valid ? "" : res?.response?.data?.message || "This referral link is not valid or not active."
+      );
+    });
+    return () => {
+      ignore = true;
     };
-    fetchSponsor();
-  }, [formData.referral]);
+  }, [search]);
 
   const [errors, setErrors] = useState({});
 
@@ -105,11 +92,8 @@ const RegisterPage = () => {
       isValid = false;
     }
 
-    if (!formData.referral) {
-      validationErrors.referral = "Referral code is required";
-      isValid = false;
-    } else if (!sponsorActive) {
-      validationErrors.referral = sponsorError || "Sponsor ID must be active to refer users";
+    if (!formData.referral || !sponsorActive) {
+      validationErrors.referral = sponsorError || "An active sponsor is required.";
       isValid = false;
     }
 
@@ -123,16 +107,22 @@ const RegisterPage = () => {
     return isValid;
   };
 
-  const handleRegisterClick = async (walletAddress) => {
+  const handleRegisterClick = async () => {
     try {
       dispatch(setLoading(true));
+      const signed = await signWalletAuth({
+        purpose: "register",
+        walletAddress: formData.walletAddress,
+        referral: formData.referral,
+      });
       const response = await createUserApi({
-        ...formData,
-        username: formData.username ? formData.username.trim() : "",
-        walletAddress: walletAddress || formData.walletAddress,
+        ...signed,
+        referral: formData.referral,
+        username: formData.username.trim(),
       });
 
       if (response?.success) {
+        sessionStorage.removeItem(REFERRAL_KEY);
         await dispatch(
           loginUser({
             token: response?.token,
@@ -151,7 +141,7 @@ const RegisterPage = () => {
         });
       } else {
         toast.error(
-          response?.response?.data?.message || "Something went wrong"
+          response?.message || "Something went wrong"
         );
       }
     } catch (error) {
@@ -163,7 +153,6 @@ const RegisterPage = () => {
           error?.response?.data?.message ||
           error.message ||
           "Something went wrong",
-        timer: 3000,
       });
     } finally {
       dispatch(setLoading(false));
@@ -173,15 +162,14 @@ const RegisterPage = () => {
     if (validate()) {
       handleRegisterClick();
     } else {
-      toast.error("Please fill the required fields.");
+      toast.error(sponsorError || "Please fill the required fields.");
     }
   };
   const getWalletAddressConnect = async (type) => {
     try {
       dispatch(setLoading(true));
-      const response = await getWalletAddress(type);
-      setFormData({ ...formData, walletAddress: response });
-      sessionStorage.setItem("walletType", (type || "metamask").toLowerCase());
+      const walletAddress = await connectWallet(type);
+      setFormData((prev) => ({ ...prev, walletAddress }));
     } catch (error) {
       console.log(error);
       Swal.fire({
@@ -240,33 +228,15 @@ const RegisterPage = () => {
 
           {/* Registration Form */}
           <div className="space-y-6">
-            {/* Referral Code */}
-            <div className="space-y-2">
-              <label className="text-sm text-beaver mb-2 block flex items-center gap-2">
-                <UserPlus className="w-4 h-4" />
-                Referral Code <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="Enter referral code"
-                className="w-full input-field focus:border-chamoisee focus:ring-2 focus:ring-chamoisee/20"
-                value={formData.referral}
-                onChange={(e) => handleChange(e, "referral")}
-              />
-              {errors.referral && (
-                <p className="text-red-400 text-xs mt-1">{errors.referral}</p>
-              )}
-            </div>
-
-            {/* Sponsor Name (Read Only) */}
+            {/* Sponsor, taken from the referral link */}
             <div className="space-y-2">
               <label className="text-sm text-beaver mb-2 block flex items-center gap-2">
                 <User className="w-4 h-4" />
-                Sponsor Name
+                Sponsor (from referral link) <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
-                placeholder="Sponsor name will appear here"
+                placeholder="Open your sponsor's referral link"
                 readOnly
                 className="w-full input-field bg-space-cadet/80 cursor-not-allowed text-ecru"
                 value={sponsorName}
@@ -326,8 +296,9 @@ const RegisterPage = () => {
             {/* Create Account Button */}
             <div>
               <button
-                className="w-full btn-primary flex items-center justify-center gap-3 py-4 mt-4"
+                className="w-full btn-primary flex items-center justify-center gap-3 py-4 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleSubmit}
+                disabled={!sponsorActive}
               >
                 <UserPlus className="w-5 h-5" />
                 Create Account

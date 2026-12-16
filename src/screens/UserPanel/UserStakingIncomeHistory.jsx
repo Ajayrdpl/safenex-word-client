@@ -6,8 +6,10 @@ import DataTable from "../../components/Screen/UserPanel/DataTable";
 import StatCard from "../../components/Screen/UserPanel/StatCard";
 import { getUserStakingIncomeHistory } from "../../api/user.api";
 import { isToday } from "../../utils/helper";
+import { useSfpRate } from "../../hooks/useSfpRate";
 
 const UserStakingIncomeHistory = () => {
+  const { usdWithSfp } = useSfpRate();
   const [history, setHistory] = useState([]);
   const [totalIncome, setTotalIncome] = useState(0);
   const [todayTotal, setTodayTotal] = useState(0);
@@ -58,7 +60,7 @@ const UserStakingIncomeHistory = () => {
       accessor: "level",
       cell: (row) => (
         <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 text-nowrap">
-          {row?.plan?.title || row?.level || "Fixed Stake"}
+          {row?.plan?.title || row?.level || "SafePal Staking"}
         </span>
       ),
     },
@@ -74,10 +76,7 @@ const UserStakingIncomeHistory = () => {
           />
           <div>
             <span className="font-semibold text-purple-300 block">
-              {Number(row?.amount ?? 0).toFixed(2)} SFP
-            </span>
-            <span className="text-[10px] text-slate-400">
-              ${Number(row?.amount ?? 0).toFixed(2)}
+              {usdWithSfp(row?.amount)}
             </span>
           </div>
         </div>
@@ -102,10 +101,7 @@ const UserStakingIncomeHistory = () => {
       cell: (row) => (
         <div className="text-nowrap">
           <span className="font-bold text-emerald-400 block">
-            + {Number(row?.income ?? 0).toFixed(2)} SFP
-          </span>
-          <span className="text-[10px] text-slate-400">
-            ≈ $ {Number(row?.income ?? 0).toFixed(2)}
+            + {usdWithSfp(row?.income)}
           </span>
         </div>
       ),
@@ -141,13 +137,13 @@ const UserStakingIncomeHistory = () => {
 
   const cardData = [
     {
-      title: "Total Staking Income (1$ = 1 SFP)",
-      value: `${Number(totalIncome).toFixed(2)} SFP ($${Number(totalIncome).toFixed(2)})`,
+      title: "Total Staking Income",
+      value: usdWithSfp(totalIncome),
       icon: "https://img.icons8.com/3d-fluency/94/receive-cash.png",
     },
     {
       title: "Today's Staking Income",
-      value: `${Number(todayTotal).toFixed(2)} SFP ($${Number(todayTotal).toFixed(2)})`,
+      value: usdWithSfp(todayTotal),
       icon: "https://img.icons8.com/3d-fluency/94/sales-performance.png",
     },
     {
@@ -172,7 +168,7 @@ const UserStakingIncomeHistory = () => {
                 Daily SafePal Coin Yield
               </span>
               <span className="inline-block px-3 py-1 bg-amber-500/15 text-amber-300 rounded-full text-[10px] font-black uppercase tracking-wider border border-amber-400/30">
-                1$ = 1 SafePal Coin (SFP)
+                Income paid in SFP
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">

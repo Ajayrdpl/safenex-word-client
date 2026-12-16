@@ -8,7 +8,7 @@ import {
   LandingRouters,
 } from "../../constants/routes";
 import { loginUser } from "../../redux/slices/authSlice";
-import { getWalletAddress } from "../../utils/additionalFunc";
+import { connectWallet, signWalletAuth } from "../../utils/walletSignature";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import { loginUserApi } from "../../api/auth.api";
 import WalletOptionModal from "../../components/Screen/Landing/WalletOptionModal";
@@ -23,14 +23,14 @@ const LoginPage = () => {
   const getWalletAddressConnect = async (type) => {
     try {
       dispatch(setLoading(true));
-      const response = await getWalletAddress(type);
-      sessionStorage.setItem("walletType", (type || "metamask").toLowerCase());
-      handleLogin(response);
+      const walletAddress = await connectWallet(type);
+      const signedLogin = await signWalletAuth({ purpose: "login", walletAddress });
+      await handleLogin(signedLogin);
     } catch (error) {
       console.log(error);
       Swal.fire({
         icon: "error",
-        title: "Wallet Connect Failed",
+        title: "Login Failed",
         text:
           error?.response?.data?.message ||
           error.message ||
@@ -40,10 +40,10 @@ const LoginPage = () => {
     }
   };
 
-  const handleLogin = async (walletAddress) => {
+  const handleLogin = async (signedLogin) => {
     try {
       dispatch(setLoading(true));
-      const response = await loginUserApi({ walletAddress });
+      const response = await loginUserApi(signedLogin);
       if (response?.success) {
         await dispatch(
           loginUser({
@@ -129,7 +129,7 @@ const LoginPage = () => {
               Welcome Back
             </h1>
             <p className="text-slate-400 text-sm">
-              Connect your BEP-20 wallet to access your{" "}
+              Connect and sign with your registered BEP-20 wallet to access your{" "}
               <span className="text-amber-300 font-medium">{MainContent.appName}</span> account
             </p>
           </div>

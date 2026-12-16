@@ -109,10 +109,10 @@ const PlanCard = ({ plan, onSelect, isAdmin = false }) => {
         {type === "STAKING" ? (
           <div className="flex flex-col items-center">
             <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-300 via-white to-purple-300 bg-clip-text text-transparent tracking-tight">
-              10+ SFP × Coins
+              {getMoneySymbol()}{plan.min}{plan.max && plan.max !== Infinity ? ` – ${getMoneySymbol()}${plan.max}` : " & Above"}
             </span>
             <span className="text-purple-200/80 font-semibold text-xs mt-1">
-              1$ = 1 SafePal Coin (Min 10 SFP = $10)
+              Stake in multiples of 10
             </span>
           </div>
         ) : (

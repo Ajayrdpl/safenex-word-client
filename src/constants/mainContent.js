@@ -1,6 +1,7 @@
 import axios from "axios";
 import store, { persistor } from "../redux/store";
 import { logoutUser } from "../redux/slices/authSlice";
+import { PENDING_PAYMENT_KEY } from "../utils/pendingPayment";
 import safenexLogo from "../assets/Safenex_World_Logo.png";
 
 const fullLogo = safenexLogo;
@@ -80,7 +81,10 @@ Axios.interceptors.response.use(
         persistor.purge();
 
         // Clear localStorage and sessionStorage
+        // A sent but unverified payment must survive a logout
+        const pendingPayment = localStorage.getItem(PENDING_PAYMENT_KEY);
         localStorage.clear();
+        if (pendingPayment) localStorage.setItem(PENDING_PAYMENT_KEY, pendingPayment);
         sessionStorage.clear();
 
         // Redirect to landing page

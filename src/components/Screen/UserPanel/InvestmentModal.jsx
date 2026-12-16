@@ -3,40 +3,33 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
-import { ethers } from "ethers";
 import Swal from "sweetalert2";
-import { getMoneySymbol, getTargetProvider } from "../../../utils/additionalFunc";
+import { getMoneySymbol } from "../../../utils/additionalFunc";
 import { setLoading } from "../../../redux/slices/loadingSlice";
-import { sendPaymentDetail, activateUserAccount } from "../../../api/user.api";
-import { getCompanyWalletAddress } from "../../../api/currency.api";
+import { investWithUsdt } from "../../../utils/usdtInvestment";
+import { useSfpRate } from "../../../hooks/useSfpRate";
 import { MainContent } from "../../../constants/mainContent";
 
 const InvestmentModal = ({ plan, onClose }) => {
   const dispatch = useDispatch();
+  const { price, hasRate, sfpText } = useSfpRate();
   const userInfo = useSelector((state) => state?.isLoggedUser?.data);
   const [amount, setAmount] = useState(0);
   const MINIMUM_AMOUNT = 0.000001;
 
   const isStakingPlan = plan?.planType === "STAKING";
+  const stakeMin = Math.max(10, Number(plan?.min) || 0);
+  const stakeMax = Number(plan?.max) > 0 ? Number(plan.max) : Infinity;
 
   useEffect(() => {
     if (isStakingPlan) {
-      setAmount(10);
+      setAmount(stakeMin);
     } else {
       // Use plan min if it's higher than global minimum, otherwise use global minimum
       const initialAmount = plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT;
       setAmount(initialAmount);
     }
-  }, [plan, isStakingPlan]);
-
-  const USDT_ADDRESS = import.meta.env.VITE_USDT_ADDRESS || "0x55d398326f99059fF775485246999027B3197955";
-  const USDT_ABI = [
-    "function allowance(address owner, address spender) view returns (uint256)",
-    "function approve(address spender, uint256 amount) returns (bool)",
-    "function transfer(address to, uint256 amount) returns (bool)",
-    "function balanceOf(address account) view returns (uint256)",
-    "function decimals() view returns (uint8)",
-  ];
+  }, [plan, isStakingPlan, stakeMin]);
 
   const handleChange = (e) => {
     const value = e.target.value;
@@ -55,7 +48,11 @@ const InvestmentModal = ({ plan, onClose }) => {
 
     if (plan?.planType === "STAKING") {
       if (numberAmount < 10 || numberAmount % 10 !== 0) {
-        toast.error(`Staking amount must be in multiples of ${getMoneySymbol()}10 (e.g. 10, 20, 30)`);
+        toast.error("Staking amount must be in multiples of $10 (e.g. $10, $20, $30)");
+        return;
+      }
+      if (numberAmount < stakeMin || numberAmount > stakeMax) {
+        toast.error(`This plan accepts $${stakeMin}${stakeMax === Infinity ? " and above" : ` to $${stakeMax}`}. Please choose the plan for your amount.`);
         return;
       }
     } else {
@@ -74,178 +71,29 @@ const InvestmentModal = ({ plan, onClose }) => {
       }
     }
     try {
-      console.log("🚀 [Frontend] Starting payment process...");
       setIsLoading(true);
       dispatch(setLoading(true));
 
-      const savedWalletType = sessionStorage.getItem("walletType") || "metamask";
-      const targetProvider = getTargetProvider(savedWalletType) || window.ethereum;
-
-      if (!targetProvider) {
-        console.error("❌ [Frontend] Target wallet not detected");
-        Swal.fire({
-          icon: "error",
-          title: "Wallet Not Found",
-          text: `Please ensure your ${savedWalletType} wallet extension is installed and enabled.`,
-        });
-        throw new Error("Wallet provider not found.");
-      }
-
-      console.log(`🔌 [Frontend] Using provider for ${savedWalletType}...`);
-      await targetProvider.request({ method: "eth_requestAccounts" });
-
-      try {
-        await targetProvider.request({
-          method: "wallet_switchEthereumChain",
-          params: [{ chainId: "0x38" }],
-        });
-      } catch (switchError) {
-        if (switchError.code === 4902) {
-          try {
-            await targetProvider.request({
-              method: "wallet_addEthereumChain",
-              params: [
-                {
-                  chainId: "0x38",
-                  chainName: "Binance Smart Chain",
-                  nativeCurrency: {
-                    name: "BNB",
-                    symbol: "BNB",
-                    decimals: 18,
-                  },
-                  rpcUrls: ["https://bsc-dataseed1.binance.org/"],
-                  blockExplorerUrls: ["https://bscscan.com/"],
-                },
-              ],
-            });
-          } catch (addError) {
-            console.error("Error adding BSC network:", addError);
-            throw new Error("Failed to add BSC network");
-          }
-        } else if (switchError.code === 4001) {
-          throw new Error("Network switch rejected by user");
-        }
-      }
-
-      const provider = new ethers.BrowserProvider(targetProvider);
-      const signer = await provider.getSigner();
-      const userAddress = await signer.getAddress();
-      console.log("👤 [Frontend] Connected wallet address:", userAddress);
-      console.log("👤 [Frontend] Registered user address:", userInfo?.account);
-
-      if (userAddress.toLowerCase() !== userInfo?.account?.toLowerCase()) {
-        console.error("❌ [Frontend] Wallet mismatch!");
-        throw new Error("Please connect to the registered wallet.");
-      }
-      let recipientAddress = await getCompanyWalletAddress();
-      if (!recipientAddress || !recipientAddress.startsWith("0x")) {
-        recipientAddress = import.meta.env.VITE_WALLET_ADDRESS || "0x33444337143719E7AE4C0C92a65079E3cb988f8D";
-      }
-      recipientAddress = recipientAddress.trim();
-      console.log("💰 [Frontend] Recipient address:", recipientAddress);
-
-      if (!recipientAddress) {
-        console.error("❌ [Frontend] Recipient address missing");
-        toast.error("Please enter a recipient address");
-        return;
-      }
-
-      const chainId = await targetProvider.request({
-        method: "eth_chainId",
+      const response = await investWithUsdt({
+        purpose: "investment",
+        account: userInfo?.account,
+        details: {
+          amount: numberAmount,
+          planId: plan.isPlan ? plan._id : null,
+          packageId: plan.isPlan ? null : plan._id,
+        },
       });
-      console.log("🔗 [Frontend] Current Chain ID:", chainId);
 
-      if (chainId !== "0x38") {
-        console.error("❌ [Frontend] Wrong network");
-        throw new Error("Please connect to BSC network first");
-      }
-
-        console.log("📝 [Frontend] Creating USDT contract instance...");
-        const usdtContract = new ethers.Contract(
-          USDT_ADDRESS,
-          USDT_ABI,
-          signer
-        );
-
-        try {
-          const decimals = await usdtContract.decimals();
-          console.log(`Token decimals: ${decimals}`);
-        } catch (error) {
-          console.error("Error fetching USDT decimals:", error);
-          throw new Error("Invalid USDT contract on BSC network");
-        }
-
-        console.log("💰 [Frontend] Checking USDT balance...");
-        const balance = await usdtContract.balanceOf(userAddress);
-        const amountInUSDT = ethers.parseUnits(amount.toString(), 18);
-        console.log(`💰 [Frontend] Balance: ${ethers.formatUnits(balance, 18)} USDT, Required: ${amount} USDT`);
-
-        if (balance < amountInUSDT) {
-          console.error("❌ [Frontend] Insufficient balance");
-          throw new Error("Insufficient USDT balance");
-        }
-
-        console.log("💸 [Frontend] Sending transfer transaction...");
-        const tx = await usdtContract.transfer(recipientAddress, amountInUSDT);
-        console.log("✅ [Frontend] Payment sent! Transaction hash:", tx.hash);
-        console.log("⏳ [Frontend] Waiting for blockchain confirmation...");
-
-        // Show non-closable loading state here
-
-        await tx.wait();
-        console.log("✅ [Frontend] Blockchain confirmed!");
-
-        // Prepare data for backend
-        const backendData = {
-          packageId: !plan.isPlan ? plan._id : null,
-          planId: plan._id,
-          txnHash: tx.hash,
-          amount,
-          toWalletAddress: recipientAddress,
-          fromWalletAddress: userAddress,
-          // Staking fields - strictly true only for STAKING planType
-          isStaked: Boolean(isStakingPlan),
-          stakeLockPeriod: isStakingPlan ? Number(plan.lockPeriod || plan.duration || 360) : 0,
-          stakeBonusPercent: isStakingPlan ? Number(plan.monthlyRoiMin || 6) : 0,
-        };
-
-        console.log("📤 [Frontend] Sending payment details to backend API 'sendPaymentDetail'...", backendData);
-
-        // DIRECT BACKEND API CALL
-        try {
-          const response = await sendPaymentDetail(backendData);
-          console.log("📥 [Frontend] Backend response received:", response);
-
-          if (response?.success) {
-            console.log("✅ [Frontend] Backend Verified & Database updated successfully!");
-
-            // Activate user
-            console.log("🔄 [Frontend] Calling activateUserAccount...");
-            await activateUserAccount();
-            console.log("✅ [Frontend] User activation call completed.");
-
-            toast.success("Investment successful! Your account is now active.");
-            onClose();
-            setTimeout(() => window.location.reload(), 1500);
-          } else {
-            console.error("❌ [Frontend] Backend returned error:", response?.message);
-            toast.error(response?.message || "Failed to save transaction. Contact support with hash: " + tx.hash);
-          }
-        } catch (apiError) {
-          console.error("❌ [Frontend] API call failed completely:", apiError);
-          toast.error("Transaction successful but failed to save. Contact support with hash: " + tx.hash);
-        }
+      toast.success(response?.message || "Investment successful! Your account is now active.");
+      onClose();
+      setTimeout(() => window.location.reload(), 1500);
     } catch (error) {
-      console.error("❌ [Frontend] Error during wallet connection or payment process:", error);
       Swal.fire({
         icon: "error",
-        title: "Operation Failed",
-        text:
-          error.message ||
-          "Failed to connect wallet or complete payment. Please try again.",
+        title: "Investment Not Completed",
+        text: error.message || "Failed to complete the payment. Please try again.",
       });
     } finally {
-      console.log("🏁 [Frontend] Process finished, resetting loading state.");
       setIsLoading(false);
       dispatch(setLoading(false));
     }
@@ -254,18 +102,18 @@ const InvestmentModal = ({ plan, onClose }) => {
   if (!plan) return null;
 
   // Calculate the actual minimum (plan min or global minimum, whichever is higher)
-  const actualMinimum = isStakingPlan ? 10 : (plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT);
+  const actualMinimum = isStakingPlan ? stakeMin : (plan?.min && plan.min > MINIMUM_AMOUNT ? plan.min : MINIMUM_AMOUNT);
   const numberAmount = Number(amount);
   const isMultipleOfTen = numberAmount >= 10 && numberAmount % 10 === 0;
   const isAmountValid = isStakingPlan
-    ? Boolean(amount && isMultipleOfTen)
+    ? Boolean(amount && isMultipleOfTen && numberAmount >= stakeMin && numberAmount <= stakeMax)
     : Boolean(amount && numberAmount >= actualMinimum && (!plan?.max || plan.max === Infinity || numberAmount <= plan.max));
 
   const handleStepAmount = (delta) => {
     const current = Number(amount) || 0;
     const base = Math.floor(current / 10) * 10;
     const next = delta > 0 ? base + 10 : Math.max(10, (current % 10 === 0 ? current : base + 10) - 10);
-    setAmount(next);
+    setAmount(Math.min(stakeMax, Math.max(stakeMin, next)));
   };
 
   return (
@@ -275,8 +123,8 @@ const InvestmentModal = ({ plan, onClose }) => {
           <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center z-10 p-6 text-center">
             <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
             <h3 className="text-xl font-bold text-white mb-2">Processing Transaction</h3>
-            <p className="text-sm text-slate-300">Please do not close this window or refresh the page.</p>
-            <p className="text-xs text-slate-400 mt-2">Waiting for Blockchain & Backend confirmation...</p>
+            <p className="text-sm text-slate-300">Sign the request, then approve the USDT payment in your wallet. Please do not close this page.</p>
+            <p className="text-xs text-slate-400 mt-2">The payment is verified on the blockchain. This can take a minute.</p>
           </div>
         )}
 
@@ -295,7 +143,7 @@ const InvestmentModal = ({ plan, onClose }) => {
               </h2>
               {isStakingPlan && (
                 <span className="text-[11px] font-semibold text-amber-300">
-                  1$ = 1 SafePal Coin (SFP) • Fixed Staking
+                  365-day staking, income paid in SFP
                 </span>
               )}
             </div>
@@ -313,7 +161,7 @@ const InvestmentModal = ({ plan, onClose }) => {
           <div className="text-sm text-slate-400">
             <span className="font-semibold text-white">
               {isStakingPlan
-                ? `Minimum Stake: ${actualMinimum} SFP (${getMoneySymbol()}${actualMinimum})`
+                ? `Stake Range: $${stakeMin}${stakeMax === Infinity ? " & Above" : ` – $${stakeMax}`}`
                 : `Minimum Investment: ${getMoneySymbol()}${actualMinimum}`}
             </span>
           </div>
@@ -321,7 +169,7 @@ const InvestmentModal = ({ plan, onClose }) => {
           <div>
             <label className="text-sm text-slate-300 mb-2 block">
               {isStakingPlan
-                ? `Stake SafePal Coin (1$ = 1 SFP, multiples of 10 SFP)`
+                ? "Stake Amount in $ (multiples of 10)"
                 : `Investment Amount (${getMoneySymbol()})`}
             </label>
             <div className="flex items-center gap-2">
@@ -329,7 +177,7 @@ const InvestmentModal = ({ plan, onClose }) => {
                 <button
                   type="button"
                   onClick={() => handleStepAmount(-10)}
-                  disabled={isLoading || numberAmount <= 10}
+                  disabled={isLoading || numberAmount <= stakeMin}
                   className="h-12 w-12 shrink-0 rounded-xl bg-slate-900 border border-slate-700 text-white text-xl font-bold hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
                 >
                   −
@@ -341,7 +189,7 @@ const InvestmentModal = ({ plan, onClose }) => {
                 value={amount}
                 onChange={handleChange}
                 min={actualMinimum}
-                placeholder={`Enter amount (minimum ${getMoneySymbol()}${actualMinimum})`}
+                placeholder={isStakingPlan ? `Enter amount (minimum $${actualMinimum})` : `Enter amount (minimum ${getMoneySymbol()}${actualMinimum})`}
                 className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 px-4 text-white text-lg text-center sm:text-left focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
                 onKeyDown={(e) => ['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
                 onWheel={(e) => e.target.blur()}
@@ -351,7 +199,7 @@ const InvestmentModal = ({ plan, onClose }) => {
                 <button
                   type="button"
                   onClick={() => handleStepAmount(10)}
-                  disabled={isLoading}
+                  disabled={isLoading || numberAmount >= stakeMax}
                   className="h-12 w-12 shrink-0 rounded-xl bg-amber-500 text-slate-950 text-xl font-bold hover:bg-amber-400 disabled:opacity-40 cursor-pointer transition-colors"
                 >
                   +
@@ -360,23 +208,28 @@ const InvestmentModal = ({ plan, onClose }) => {
             </div>
             {amount !== "" && numberAmount < actualMinimum && (
               <p className="text-red-400 text-xs mt-1.5">
-                Minimum investment amount is {getMoneySymbol()}{actualMinimum}
+                {isStakingPlan ? `Minimum staking amount is $${actualMinimum}` : `Minimum investment amount is ${getMoneySymbol()}${actualMinimum}`}
+              </p>
+            )}
+            {isStakingPlan && numberAmount > stakeMax && (
+              <p className="text-red-400 text-xs mt-1.5">
+                Maximum for this plan is ${stakeMax}. Please choose the plan for your amount.
               </p>
             )}
             {isStakingPlan && amount !== "" && numberAmount >= 10 && (
               <div className="mt-2 flex items-center justify-between px-3 py-1.5 rounded-lg bg-purple-500/15 border border-purple-400/30 text-xs">
                 <span className="text-purple-200 font-semibold flex items-center gap-1.5">
                   <img src="/safepal-coin.jpeg" alt="SFP" className="w-4 h-4 rounded-full object-cover" />
-                  {numberAmount} SafePal Coin (SFP)
+                  ≈ {sfpText(numberAmount)}
                 </span>
                 <span className="text-amber-300 font-bold">
-                  = {getMoneySymbol()}{numberAmount.toFixed(2)} USDT
+                  Payment: {numberAmount.toFixed(2)} USDT
                 </span>
               </div>
             )}
             {isStakingPlan && amount !== "" && numberAmount >= 10 && numberAmount % 10 !== 0 && (
               <p className="text-red-400 text-xs mt-1.5">
-                Coin stake must be in multiples of 10 SFP (e.g. 10, 20, 30 SFP)
+                Stake must be in multiples of $10 (e.g. $10, $20, $30)
               </p>
             )}
           </div>
@@ -387,10 +240,10 @@ const InvestmentModal = ({ plan, onClose }) => {
               <div className="flex items-center justify-between">
                 <span className="text-xs text-amber-300 font-semibold flex items-center gap-1.5">
                   <i className="fa-solid fa-lock text-amber-400"></i>
-                  Fixed Staking Yield Plan
+                  SafePal Staking Plan
                 </span>
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
-                  {plan.lockPeriod || plan.duration} Days Lock
+                  365 Days Lock
                 </span>
               </div>
               <p className="text-xs text-emerald-300">
@@ -432,11 +285,14 @@ const InvestmentModal = ({ plan, onClose }) => {
               <>
                 You are staking{" "}
                 <strong className="text-purple-300">
-                  {amount || 0} SafePal Coin ({getMoneySymbol()}{amount || 0})
+                  ${amount || 0} (≈ {sfpText(amount)})
                 </strong>{" "}
                 in <strong className="text-white">{plan.title}</strong>. Your principal will remain{" "}
-                <strong className="text-amber-300">locked for {plan.lockPeriod || plan.duration} days</strong>{" "}
-                while monthly staking income is paid. Once the lock duration completes, you can withdraw principal after Admin approval.
+                <strong className="text-amber-300">locked for 365 days</strong>{" "}
+                while monthly staking income is paid. Once the lock duration completes, you can withdraw your principal.
+                <span className="block mt-2 text-slate-400">
+                  You pay in USDT. SFP is shown at the live market price{hasRate ? ` (1 SFP = $${price.toFixed(4)})` : ""} and changes with the market. Staking income is paid in SFP.
+                </span>
               </>
             ) : (
               <>
@@ -460,9 +316,11 @@ const InvestmentModal = ({ plan, onClose }) => {
               }`}
           >
             {isLoading ? 'Processing...' : (!isAmountValid
-              ? `Minimum ${isStakingPlan ? `${actualMinimum} SFP (${getMoneySymbol()}${actualMinimum})` : `${getMoneySymbol()}${actualMinimum}`} Required`
+              ? isStakingPlan
+                ? `Enter $${stakeMin}${stakeMax === Infinity ? "+" : ` – $${stakeMax}`} (multiples of 10)`
+                : `Minimum ${getMoneySymbol()}${actualMinimum} Required`
               : isStakingPlan
-              ? `Stake ${amount} SFP (${getMoneySymbol()}${amount})`
+              ? `Stake ≈ ${sfpText(amount)} · Pay ${amount} USDT`
               : `Confirm ${getMoneySymbol()}${amount}`
             )}
           </button>

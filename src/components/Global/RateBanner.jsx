@@ -47,10 +47,10 @@ export default function RateBanner({ inline = false }) {
       </div>
       <div className="text-right sm:text-right">
         <div className="text-xs sm:text-[13px] text-slate-300">
-          <span className="text-[#9be7ff] font-bold">1 SFP</span> ≈ <span className="text-[#9be7ff] font-bold">${oneSfpUsd.toFixed(6)}</span>
+          <span className="text-[#9be7ff] font-bold">1 SFP</span> ≈ <span className="text-[#9be7ff] font-bold">{oneSfpUsd > 0 ? `$${oneSfpUsd.toFixed(6)}` : "—"}</span>
         </div>
         <div className="text-xs sm:text-[13px] text-slate-300">
-          <span className="text-[#ffd28a] font-bold">1 USDT</span> ≈ <span className="text-[#ffd28a] font-bold">{oneUsdtSfp.toFixed(6)} SFP</span>
+          <span className="text-[#ffd28a] font-bold">1 USDT</span> ≈ <span className="text-[#ffd28a] font-bold">{oneUsdtSfp > 0 ? oneUsdtSfp.toFixed(6) : "—"} SFP</span>
         </div>
       </div>
     </div>

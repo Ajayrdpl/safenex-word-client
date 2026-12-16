@@ -3,13 +3,11 @@ import { DollarSign, TrendingUp, Lock, Calendar, CheckCircle, AlertCircle, Build
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { ethers } from "ethers";
 import Swal from "sweetalert2";
 import { setLoading } from "../../redux/slices/loadingSlice";
-import { investInDollarBank, investInDollarBankFromWithdrawalWallet } from "../../api/user.api";
-import { getCompanyWalletAddress } from "../../api/currency.api";
+import { investInDollarBankFromWithdrawalWallet } from "../../api/user.api";
 import { AuthenticatedUserRouters } from "../../constants/routes";
-import { getTargetProvider } from "../../utils/additionalFunc";
+import { investWithUsdt } from "../../utils/usdtInvestment";
 
 const getMoneySymbol = () => "$";
 
@@ -34,15 +32,6 @@ const DollarBankPage = () => {
     setWithdrawalAmount(reduxWithdrawalAmount);
   }, [reduxWithdrawalAmount]);
 
-  const USDT_ADDRESS = import.meta.env.VITE_USDT_ADDRESS || "0x55d398326f99059fF775485246999027B3197955";
-  const USDT_ABI = [
-    "function allowance(address owner, address spender) view returns (uint256)",
-    "function approve(address spender, uint256 amount) returns (bool)",
-    "function transfer(address to, uint256 amount) returns (bool)",
-    "function balanceOf(address account) view returns (uint256)",
-    "function decimals() view returns (uint8)",
-  ];
-
   const handleChange = (e) => {
     const value = e.target.value;
     setAmount(value);
@@ -64,147 +53,20 @@ const DollarBankPage = () => {
     try {
       dispatch(setLoading(true));
 
-      const savedWalletType = sessionStorage.getItem("walletType") || "metamask";
-      const targetProvider = getTargetProvider(savedWalletType) || window.ethereum;
-
-      if (!targetProvider) {
-        Swal.fire({
-          icon: "error",
-          title: "Wallet Not Found",
-          text: `Please ensure your ${savedWalletType} wallet extension is installed and enabled.`,
-        });
-        throw new Error("Wallet provider not found.");
-      }
-
-      await targetProvider.request({ method: "eth_requestAccounts" });
-
-      try {
-        await targetProvider.request({
-          method: "wallet_switchEthereumChain",
-          params: [{ chainId: "0x38" }],
-        });
-      } catch (switchError) {
-        if (switchError.code === 4902) {
-          try {
-            await targetProvider.request({
-              method: "wallet_addEthereumChain",
-              params: [
-                {
-                  chainId: "0x38",
-                  chainName: "Binance Smart Chain",
-                  nativeCurrency: {
-                    name: "BNB",
-                    symbol: "BNB",
-                    decimals: 18,
-                  },
-                  rpcUrls: ["https://bsc-dataseed1.binance.org/"],
-                  blockExplorerUrls: ["https://bscscan.com/"],
-                },
-              ],
-            });
-          } catch (addError) {
-            console.error("Error adding BSC network:", addError);
-            throw new Error("Failed to add BSC network");
-          }
-        } else if (switchError.code === 4001) {
-          throw new Error("Network switch rejected by user");
-        }
-      }
-
-      const provider = new ethers.BrowserProvider(targetProvider);
-      const signer = await provider.getSigner();
-      const userAddress = await signer.getAddress();
-      console.log("Connected wallet address:", userAddress);
-      
-      if (userAddress != userInfo?.account) {
-        throw new Error("Please connect to the registered wallet.");
-      }
-      
-      let recipientAddress = await getCompanyWalletAddress();
-      if (!recipientAddress || !recipientAddress.startsWith("0x")) {
-        recipientAddress = import.meta.env.VITE_WALLET_ADDRESS || "0x33444337143719E7AE4C0C92a65079E3cb988f8D";
-      }
-      recipientAddress = recipientAddress.trim();
-      if (!recipientAddress) {
-        toast.error("Please enter a recipient address");
-        return;
-      }
-
-      const chainId = await targetProvider.request({
-        method: "eth_chainId",
+      const response = await investWithUsdt({
+        purpose: "dollar-bank-invest",
+        account: userInfo?.account,
+        details: { amount: numberAmount },
       });
-      if (chainId !== "0x38") {
-        throw new Error("Please connect to BSC network first");
-      }
-
-        const usdtContract = new ethers.Contract(
-          USDT_ADDRESS,
-          USDT_ABI,
-          signer
-        );
-
-        try {
-          const decimals = await usdtContract.decimals();
-          console.log(`Token decimals: ${decimals}`);
-        } catch (error) {
-          console.error("Error fetching USDT decimals:", error);
-          throw new Error("Invalid USDT contract on BSC network");
-        }
-
-        const balance = await usdtContract.balanceOf(userAddress);
-        const amountInUSDT = ethers.parseUnits(amount.toString(), 18);
-
-        if (balance < amountInUSDT) {
-          throw new Error("Insufficient USDT balance");
-        }
-
-        const tx = await usdtContract.transfer(recipientAddress, amountInUSDT);
-        await tx.wait();
-        console.log("Transaction hash:", tx.hash);
-
-        // After successful payment, call the investment API
-        await onPaymentSuccess({
-          txnHash: tx.hash,
-          amount: numberAmount,
-          toWalletAddress: recipientAddress,
-          fromWalletAddress: userAddress,
-        });
+      setInvestmentData(response?.data);
+      toast.success(response?.message || "Investment successful!");
+      setAmount("");
     } catch (error) {
-      console.error("Error during wallet connection or payment:", error);
       Swal.fire({
         icon: "error",
-        title: "Operation Failed",
-        text:
-          error.message ||
-          "Failed to connect wallet or complete payment. Please try again.",
+        title: "Investment Not Completed",
+        text: error.message || "Failed to complete the payment. Please try again.",
       });
-    } finally {
-      dispatch(setLoading(false));
-    }
-  };
-
-  const onPaymentSuccess = async (paymentData) => {
-    try {
-      dispatch(setLoading(true));
-      const response = await investInDollarBank({ 
-        amount: paymentData.amount,
-        txnHash: paymentData.txnHash,
-        toWalletAddress: paymentData.toWalletAddress,
-        fromWalletAddress: paymentData.fromWalletAddress,
-      });
-      
-      if (response?.success) {
-        setInvestmentData(response?.data);
-        toast.success(response?.message || "Investment successful!");
-        setAmount("");
-      } else {
-        const errorMessage = response?.response?.data?.message || response?.message || "Something went wrong";
-        toast.error(errorMessage);
-      }
-    } catch (error) {
-      console.error("Error in investment:", error);
-      const errorMessage = error?.response?.data?.message || error?.message || "Something went wrong";
-      toast.error(errorMessage);
     } finally {
       dispatch(setLoading(false));
     }

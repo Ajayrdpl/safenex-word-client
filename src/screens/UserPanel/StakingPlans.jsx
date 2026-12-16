@@ -4,8 +4,10 @@ import { setLoading } from "../../redux/slices/loadingSlice";
 import InvestmentModal from "../../components/Screen/UserPanel/InvestmentModal";
 import PlanCard from "../../components/Screen/UserPanel/PlanCard";
 import { getPlanInfo, getUserStakedInvestments } from "../../api/user.api";
-import { getMoneySymbol } from "../../utils/additionalFunc";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
+import { useSfpRate } from "../../hooks/useSfpRate";
+
+const STAKING_DURATION_DAYS = 365;
 
 const STAKE_STATUS_BADGE = {
   LOCKED: {
@@ -13,11 +15,11 @@ const STAKE_STATUS_BADGE = {
     cls: "bg-amber-500/15 text-amber-300 border border-amber-500/30",
   },
   PENDING_APPROVAL: {
-    label: "Matured - Pending Admin Approval",
+    label: "Lock Completed",
     cls: "bg-blue-500/20 text-blue-300 border border-blue-400/40",
   },
   APPROVED: {
-    label: "Admin Approved - Ready to Withdraw",
+    label: "Ready to Withdraw",
     cls: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30",
   },
   WITHDRAWN: {
@@ -27,6 +29,7 @@ const STAKE_STATUS_BADGE = {
 };
 
 const StakingPlans = () => {
+  const { usdWithSfp } = useSfpRate();
   const dispatch = useDispatch();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
@@ -56,17 +59,17 @@ const StakingPlans = () => {
         monthlyRoiMin: plan.monthlyRoiMin || 0,
         monthlyRoiMax: plan.monthlyRoiMax || 0,
         totalRoi: plan.totalRoi ?? 0,
-        duration: plan.duration,
-        lockPeriod: plan.lockPeriod || plan.duration,
+        duration: STAKING_DURATION_DAYS,
+        lockPeriod: STAKING_DURATION_DAYS,
         planType: "STAKING",
-        recommended: (plan.lockPeriod || plan.duration) === 360 || (plan.lockPeriod || plan.duration) === 365,
+        recommended: true,
         features: [
           plan.monthlyRoiMin
             ? `Monthly Staking Income: ${plan.monthlyRoiMin}% / mo`
             : `${plan.dailyRoi}% Yield`,
+          `Stake Amount: $${plan.minAmount}${plan.maxAmount ? ` – $${plan.maxAmount}` : " & Above"}`,
           `Approx Total Return: ~${plan.totalRoi || 0}%`,
-          `5-Level Staking Level Income: 15% Share`,
-          `Lock Period: ${plan.lockPeriod || plan.duration} Days`,
+          `5-Level Income: 15% Share`,
         ],
         isPlan: true,
       }));
@@ -105,17 +108,26 @@ const StakingPlans = () => {
           />
           <div>
             <span className="font-bold text-white block">{row.title}</span>
-            <span className="text-[10px] text-purple-300 font-mono">1$ = 1 SafePal Coin (SFP)</span>
+            <span className="text-[10px] text-purple-300 font-mono">SAFEPAL Coin (SFP)</span>
           </div>
         </div>
       ),
     },
     {
+      header: "Stake Amount",
+      accessor: "min",
+      cell: (row) => (
+        <span className="text-white font-semibold text-nowrap">
+          ${row.min}{row.max === Infinity ? " & Above" : ` – $${row.max}`}
+        </span>
+      ),
+    },
+    {
       header: "Lock Period",
       accessor: "lockPeriod",
-      cell: (row) => (
+      cell: () => (
         <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          {row.lockPeriod} Days
+          {STAKING_DURATION_DAYS} Days
         </span>
       ),
     },
@@ -177,10 +189,7 @@ const StakingPlans = () => {
           />
           <div>
             <span className="font-bold text-purple-300 block">
-              {Number(row.amount || 0).toFixed(2)} SFP
-            </span>
-            <span className="text-[10px] text-slate-400">
-              ≈ ${Number(row.amount || 0).toFixed(2)} USDT
+              {usdWithSfp(row.amount)}
             </span>
           </div>
         </div>
@@ -230,7 +239,7 @@ const StakingPlans = () => {
                 SafePal Coin Staking
               </span>
               <span className="inline-block px-3 py-1 bg-amber-500/15 text-amber-300 rounded-full text-[10px] font-black uppercase tracking-wider border border-amber-400/30">
-                $1 = 1 SafePal Coin (SFP)
+                Stake and earn in SFP
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-none">
@@ -263,7 +272,7 @@ const StakingPlans = () => {
 
       {viewType === "grid" ? (
         plans.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6">
             {plans.map((plan) => (
               <PlanCard key={plan._id} plan={plan} onSelect={handleSelectPlan} />
             ))}
@@ -276,14 +285,14 @@ const StakingPlans = () => {
         )
       ) : (
         <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-white/10 overflow-hidden shadow-2xl p-2 sm:p-4">
-          <DataTable title="Fixed Staking Plans" data={plans} columns={columns} pageSize={10} />
+          <DataTable title="Staking Plans" data={plans} columns={columns} pageSize={10} />
         </div>
       )}
 
       {myStakes.length > 0 && (
         <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-white/10 overflow-hidden shadow-2xl p-2 sm:p-4">
           <DataTable
-            title="My Active Staked Positions (Admin Approval Required After Maturity)"
+            title="My Active Staked Positions"
             data={myStakes}
             columns={myStakeColumns}
             pageSize={5}

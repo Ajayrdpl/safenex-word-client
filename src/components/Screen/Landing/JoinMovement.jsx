@@ -119,7 +119,7 @@ const JoinMovement = () => {
 
           <FAQCard
             title="How can I earn on Safenex?"
-            desc="Earn through 5 streams: Monthly Trading Income (5%–13%), 8% Direct Referral, 10-Level Income, Fixed Staking Yield, and Achievement Rewards."
+            desc="Earn through 5 streams: Monthly Trading Income (5%–13%), 8% Direct Referral, 10-Level Income, SafePal Staking, and Achievement Rewards."
             rotate="sm:rotate-2"
           />
 

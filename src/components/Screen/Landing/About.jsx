@@ -67,7 +67,7 @@ const AboutSafenexWorld = () => {
                 SafePal Token Ecosystem
               </p>
               <p className="text-xs text-white/70">
-                SFNX / SFP Token • $1 Valuation • 1B Supply
+                SFNX / SFP Token • Live Market Price • 1B Supply
               </p>
             </div>
           </div>

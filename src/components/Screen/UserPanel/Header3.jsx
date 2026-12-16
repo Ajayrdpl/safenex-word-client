@@ -11,12 +11,10 @@ import {
   LandingRouters,
 } from "../../../constants/routes";
 import { loginUser, logoutUser } from "../../../redux/slices/authSlice";
-import { getUserDashboardAccess } from "../../../api/admin.api";
-import { setLoading } from "../../../redux/slices/loadingSlice";
+import { takeAdminSession } from "../../../utils/adminSession";
 
 const Header3 = ({ onMenuClick }) => {
   const access = localStorage.getItem("access");
-  const adminId = localStorage.getItem("adminId");
   const userInfo = useSelector((state) => state?.isLoggedUser?.data || state?.userInfo?.userInfo);
   //   const [isDarkMode, setIsDarkMode] = useState(true);
   const dispatch = useDispatch();
@@ -42,54 +40,17 @@ const Header3 = ({ onMenuClick }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleSubmit = async (id) => {
-    dispatch(setLoading(true))
-    try {
-      const response = await getUserDashboardAccess({ id });
-      if (response?.success) {
-        await dispatch(
-          loginUser({
-            token: response?.token,
-            userId: response?.data?._id,
-            role: response?.data?.role,
-            data: response?.data,
-          })
-        );
-        localStorage.removeItem("access");
-        navigate(AuthenticatedAdminRouters.ADMIN_DASHBOARD);
-        Swal.fire({
-          icon: "success",
-          text: response?.message || "Access granted successfully",
-          toast: true,
-          position: "top-end",
-          showConfirmButton: false,
-          timer: 3000,
-          timerProgressBar: true,
-        });
-      } else {
-        Swal.fire({
-          icon: "error",
-          text: response?.message || "Failed to grant access",
-          toast: true,
-          position: "top-end",
-          showConfirmButton: false,
-          timer: 3000,
-          timerProgressBar: true,
-        });
-      }
-    } catch (error) {
-      Swal.fire({
-        icon: "error",
-        text: "Something went wrong while granting access!",
-        toast: true,
-        position: "top-end",
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-      });
-    } finally {
-      dispatch(setLoading(false));
+  const backToAdmin = async () => {
+    const admin = takeAdminSession();
+    localStorage.removeItem("access");
+    if (admin?.token) {
+      await dispatch(loginUser(admin));
+      navigate(AuthenticatedAdminRouters.ADMIN_DASHBOARD);
+      return;
     }
+    // Opened in another tab or the browser was restarted: the admin has to log in again
+    dispatch(logoutUser());
+    navigate(LandingRouters.ADMIN_LOGIN);
   };
 
   const logoutHandler = () => {
@@ -221,7 +182,7 @@ const Header3 = ({ onMenuClick }) => {
             </div>
             <div className="p-2 border-t border-light">
               <button
-                onClick={access ? () => handleSubmit(adminId) : logoutHandler}
+                onClick={access ? backToAdmin : logoutHandler}
                 className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg hover:bg-secondary cursor-pointer text-primary"
               >
                 <i className="fa-solid fa-arrow-right-from-bracket w-5 text-center text-muted"></i>
@@ -242,7 +203,7 @@ const Header3 = ({ onMenuClick }) => {
                    hover:bg-red-500/20 hover:text-red-400 transition-colors duration-200 
                    border border-light cursor-pointer"
           title="Logout"
-          onClick={access ? () => handleSubmit(adminId) : logoutHandler}
+          onClick={access ? backToAdmin : logoutHandler}
         >
           <i className="fa-solid fa-arrow-right-from-bracket"></i>
         </button>

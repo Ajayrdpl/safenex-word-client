@@ -16,18 +16,19 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import {
   verifyWithdrawalDetails,
-  getAvailableIncomeBalance,
   getWithdrawalEligibility,
   getUserStakedInvestments,
 } from "../../api/user.api";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import { convertCurrency } from "../../utils/currencyConversion";
+import { useSfpRate } from "../../hooks/useSfpRate";
 import RateBanner from "../../components/Global/RateBanner";
 
 const RequestWithdrawal = () => {
   const [amount, setAmount] = useState("");
   const [copied, setCopied] = useState(false);
-  const [incomeBalance, setIncomeBalance] = useState(0); // Available Income USDT balance
+  // Both stored as USDT value. Staking income is paid in SFP, other income in USDT.
+  const [incomeBalances, setIncomeBalances] = useState({ usdt: 0, staking: 0 });
   const [principalStats, setPrincipalStats] = useState({
     availableAmount: 0,
     lockedStakedAmount: 0,
@@ -35,9 +36,10 @@ const RequestWithdrawal = () => {
     daysRemaining: 0,
   });
   const [myStakes, setMyStakes] = useState([]);
-  const [withdrawalType, setWithdrawalType] = useState("Income"); // "Income" or "Principal"
-  const [selectedCurrency, setSelectedCurrency] = useState("USDT"); // "USDT" or "SFP"
+  const [wallet, setWallet] = useState("USDT_INCOME"); // "USDT_INCOME", "STAKING_INCOME" or "PRINCIPAL"
+  const [principalCurrency, setPrincipalCurrency] = useState("USDT"); // "USDT" or "SFP"
   const dispatch = useDispatch();
+  const { hasRate, sfpText } = useSfpRate();
 
   const walletAddress = useSelector(
     (state) => state?.isLoggedUser?.data?.account
@@ -46,14 +48,16 @@ const RequestWithdrawal = () => {
   // Fetch available income + principal withdrawal eligibility
   const fetchWithdrawalData = async () => {
     try {
-      const [balRes, eligRes, stakesRes] = await Promise.all([
-        getAvailableIncomeBalance(),
+      const [eligRes, stakesRes] = await Promise.all([
         getWithdrawalEligibility(),
         getUserStakedInvestments(),
       ]);
 
-      if (balRes?.success && balRes?.data) {
-        setIncomeBalance(balRes.data.currentIncome || 0);
+      if (eligRes?.success && eligRes?.data?.income) {
+        setIncomeBalances({
+          usdt: Number(eligRes.data.income.usdtAvailable || 0),
+          staking: Number(eligRes.data.income.stakingAvailable || 0),
+        });
       }
       if (eligRes?.success && eligRes?.data?.principal) {
         const p = eligRes.data.principal;
@@ -81,10 +85,25 @@ const RequestWithdrawal = () => {
     setAmount(value);
   };
 
-  const activeBalanceUSDT =
-    withdrawalType === "Principal"
-      ? principalStats.availableAmount
-      : incomeBalance;
+  const isPrincipal = wallet === "PRINCIPAL";
+  const withdrawalType = isPrincipal ? "Principal" : "Income";
+  // The income wallet decides the payout currency; only principal offers a choice
+  const selectedCurrency = isPrincipal
+    ? principalCurrency
+    : wallet === "STAKING_INCOME"
+    ? "SFP"
+    : "USDT";
+  const walletLabel = isPrincipal
+    ? "Staked Principal"
+    : wallet === "STAKING_INCOME"
+    ? "Staking Income"
+    : "USDT Income";
+
+  const activeBalanceUSDT = isPrincipal
+    ? principalStats.availableAmount
+    : wallet === "STAKING_INCOME"
+    ? incomeBalances.staking
+    : incomeBalances.usdt;
 
   // Convert entered amount to USDT equivalent for validation
   const amountNumber = Number(amount) || 0;
@@ -98,11 +117,6 @@ const RequestWithdrawal = () => {
     ? convertCurrency(activeBalanceUSDT, "USDT", "SafePalCoin")
     : activeBalanceUSDT;
 
-  // Minimum required in selected currency (equivalent to $10 USDT)
-  const minRequiredInSelected = isSfp
-    ? convertCurrency(10, "USDT", "SafePalCoin")
-    : 10;
-
   // 10% Admin Fee Calculation
   const adminFeePercent = 10;
   const adminFee = amountNumber > 0 ? (amountNumber * adminFeePercent) / 100 : 0;
@@ -114,18 +128,23 @@ const RequestWithdrawal = () => {
       return;
     }
 
+    if (isSfp && !hasRate) {
+      toast.error("Live SFP price is not available right now. Please try again shortly.");
+      return;
+    }
+
     if (amountInUSDT < 10) {
       toast.error(
-        `Minimum withdrawal amount is $10 (${isSfp ? `${minRequiredInSelected.toFixed(2)} SFP` : "10 USDT"}).`
+        `Minimum withdrawal amount is $10 (${isSfp ? sfpText(10) : "10 USDT"}).`
       );
       return;
     }
 
     if (amountInUSDT > activeBalanceUSDT) {
       toast.error(
-        withdrawalType === "Principal"
-          ? "Requested amount exceeds your Admin-Approved unlocked principal."
-          : "Withdrawal amount exceeds your available income balance."
+        isPrincipal
+          ? "Requested amount exceeds your unlocked principal."
+          : `Withdrawal amount exceeds your available ${walletLabel} balance.`
       );
       return;
     }
@@ -149,7 +168,7 @@ const RequestWithdrawal = () => {
 
       if (res?.success) {
         toast.success(
-          res?.message || "Withdrawal request submitted! Funds will be sent after Admin approval."
+          res?.message || "Withdrawal request submitted successfully!"
         );
         setAmount("");
         await fetchWithdrawalData();
@@ -183,7 +202,8 @@ const RequestWithdrawal = () => {
   const setQuickAmount = (percent) => {
     if (availableInSelected <= 0) return;
     const calculated = (availableInSelected * percent) / 100;
-    setAmount(calculated.toFixed(2));
+    // Round down so MAX never exceeds the available balance
+    setAmount((Math.floor(calculated * 100) / 100).toFixed(2));
   };
 
   const isAmountValid =
@@ -208,7 +228,7 @@ const RequestWithdrawal = () => {
               Withdrawal Request
             </h2>
             <p className="text-secondary text-sm">
-              Instant withdrawal with 10% admin fee to your registered BSC wallet
+              Withdraw to your registered BSC wallet with 10% admin fee
             </p>
           </div>
         </div>
@@ -216,45 +236,73 @@ const RequestWithdrawal = () => {
         {/* Live Exchange Rate Banner */}
         <RateBanner inline />
 
-        {/* Withdrawal Type Selector: Income vs Unlocked Principal */}
+        {/* Withdrawal Type Selector: USDT Income, Staking Income (SFP) or Unlocked Principal */}
         <div className="mt-6 mb-5">
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-200 mb-3">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             Select Withdrawal Type
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <button
               type="button"
               onClick={() => {
-                setWithdrawalType("Income");
+                setWallet("USDT_INCOME");
                 setAmount("");
               }}
               className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
-                withdrawalType === "Income"
+                wallet === "USDT_INCOME"
                   ? "border-emerald-500 bg-emerald-500/15 shadow-lg shadow-emerald-500/10"
                   : "border-slate-700/50 bg-slate-800/40 hover:border-emerald-500/40"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-white text-sm">Income Wallet</span>
+                <span className="font-bold text-white text-sm">USDT Income</span>
                 <Coins className="w-4 h-4 text-emerald-400" />
               </div>
               <p className="text-emerald-400 font-extrabold text-lg mt-1">
-                ${incomeBalance.toFixed(2)}
+                ${incomeBalances.usdt.toFixed(2)}
               </p>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Staking, Trading, Referral &amp; Level Income
+                Trading, Referral &amp; Level Income. Paid in USDT
               </p>
             </button>
 
             <button
               type="button"
               onClick={() => {
-                setWithdrawalType("Principal");
+                setWallet("STAKING_INCOME");
                 setAmount("");
               }}
               className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
-                withdrawalType === "Principal"
+                wallet === "STAKING_INCOME"
+                  ? "border-purple-500 bg-purple-500/15 shadow-lg shadow-purple-500/10"
+                  : "border-slate-700/50 bg-slate-800/40 hover:border-purple-500/40"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-white text-sm">Staking Income</span>
+                <img
+                  src="/safepal-coin.jpeg"
+                  alt="SafePal Coin"
+                  className="w-5 h-5 rounded-full object-cover"
+                />
+              </div>
+              <p className="text-purple-300 font-extrabold text-lg mt-1">
+                {sfpText(incomeBalances.staking)}
+              </p>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                ≈ ${incomeBalances.staking.toFixed(2)}. Paid in SafePal Coin
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setWallet("PRINCIPAL");
+                setAmount("");
+              }}
+              className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                isPrincipal
                   ? "border-amber-500 bg-amber-500/15 shadow-lg shadow-amber-500/10"
                   : "border-slate-700/50 bg-slate-800/40 hover:border-amber-500/40"
               }`}
@@ -271,14 +319,14 @@ const RequestWithdrawal = () => {
                 ${principalStats.availableAmount.toFixed(2)}
               </p>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Unlocks after maturity &amp; Admin approval
+                Unlocks after the lock period
               </p>
             </button>
           </div>
         </div>
 
-        {/* Staking Lock / Admin Approval Info Panel */}
-        {(withdrawalType === "Principal" ||
+        {/* Staking Lock Info Panel */}
+        {(isPrincipal ||
           principalStats.lockedStakedAmount > 0 ||
           principalStats.pendingAdminApprovalAmount > 0) && (
           <div className="mb-6 p-4 rounded-2xl bg-slate-900/60 border border-amber-500/25 space-y-2.5 text-xs">
@@ -295,7 +343,7 @@ const RequestWithdrawal = () => {
             <div className="flex items-center justify-between">
               <span className="text-slate-300 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-blue-400" />
-                Lock Completed (Pending Admin Approval):
+                Lock Completed (Unlock in Progress):
               </span>
               <span className="font-bold text-blue-300">
                 ${principalStats.pendingAdminApprovalAmount.toFixed(2)}
@@ -304,7 +352,7 @@ const RequestWithdrawal = () => {
             <div className="flex items-center justify-between border-t border-slate-700/50 pt-2">
               <span className="text-slate-200 font-semibold flex items-center gap-1.5">
                 <Unlock className="w-3.5 h-3.5 text-emerald-400" />
-                Admin Approved (Ready to Withdraw):
+                Ready to Withdraw:
               </span>
               <span className="font-bold text-emerald-400">
                 ${principalStats.availableAmount.toFixed(2)}
@@ -317,16 +365,14 @@ const RequestWithdrawal = () => {
         <div className="relative my-6 p-5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-              {withdrawalType === "Principal"
-                ? "Admin-Approved Principal Balance"
-                : "Available Income Balance"}
+              {isPrincipal ? "Unlocked Principal Balance" : `Available ${walletLabel}`}
             </span>
             <div className="text-3xl font-extrabold text-emerald-400">
               ${activeBalanceUSDT.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               <span className="text-sm font-medium text-slate-400 ml-2">USDT</span>
             </div>
             <div className="text-xs text-slate-400 mt-1">
-              ≈ {convertCurrency(activeBalanceUSDT, "USDT", "SafePalCoin").toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SFP
+              ≈ {sfpText(activeBalanceUSDT)}
             </div>
           </div>
           <div className="flex sm:flex-col items-center sm:items-end gap-1">
@@ -338,7 +384,8 @@ const RequestWithdrawal = () => {
           </div>
         </div>
 
-        {/* Currency Selection */}
+        {/* Currency Selection (income wallets have a fixed payout currency) */}
+        {isPrincipal && (
         <div className="mb-6">
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-200 mb-3">
             <Coins className="w-4 h-4 text-emerald-400" />
@@ -348,7 +395,7 @@ const RequestWithdrawal = () => {
             {/* USDT Option */}
             <button
               type="button"
-              onClick={() => setSelectedCurrency("USDT")}
+              onClick={() => setPrincipalCurrency("USDT")}
               className={`relative p-4 rounded-2xl border-2 transition-all duration-300 text-left ${
                 selectedCurrency === "USDT"
                   ? "border-emerald-500 bg-emerald-500/15 shadow-lg shadow-emerald-500/10"
@@ -386,7 +433,7 @@ const RequestWithdrawal = () => {
             {/* SFP Option */}
             <button
               type="button"
-              onClick={() => setSelectedCurrency("SFP")}
+              onClick={() => setPrincipalCurrency("SFP")}
               className={`relative p-4 rounded-2xl border-2 transition-all duration-300 text-left ${
                 selectedCurrency === "SFP"
                   ? "border-purple-500 bg-purple-500/15 shadow-lg shadow-purple-500/10"
@@ -427,6 +474,7 @@ const RequestWithdrawal = () => {
             </button>
           </div>
         </div>
+        )}
 
         {/* Withdrawal Amount Input */}
         <div className="mb-6">
@@ -436,7 +484,7 @@ const RequestWithdrawal = () => {
               Withdrawal Amount ({selectedCurrency})
             </label>
             <span className="text-xs text-slate-400">
-              Min: <strong className="text-emerald-400">{isSfp ? `${minRequiredInSelected.toFixed(2)} SFP` : "$10 USDT"}</strong>
+              Min: <strong className="text-emerald-400">{isSfp ? sfpText(10) : "$10 USDT"}</strong>
             </span>
           </div>
 
@@ -446,7 +494,7 @@ const RequestWithdrawal = () => {
               inputMode="decimal"
               value={amount}
               onChange={handleChange}
-              placeholder={`Enter amount (Minimum ${isSfp ? `${minRequiredInSelected.toFixed(2)} SFP` : "10 USDT"})`}
+              placeholder={`Enter amount (Minimum ${isSfp ? sfpText(10) : "10 USDT"})`}
               className="remove-arrows w-full bg-slate-800/60 border border-slate-700/60 rounded-2xl py-4 px-5 text-white text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500/60 transition-all duration-300"
               onKeyDown={(e) => ["ArrowUp", "ArrowDown", "e", "E", "+", "-"].includes(e.key) && e.preventDefault()}
               onWheel={(e) => e.target.blur()}
@@ -528,7 +576,7 @@ const RequestWithdrawal = () => {
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
                 <span className="text-slate-400">Withdrawal Type:</span>
-                <span className="text-amber-300 font-semibold">{withdrawalType}</span>
+                <span className="text-amber-300 font-semibold">{walletLabel}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Requested Amount:</span>
@@ -574,7 +622,7 @@ const RequestWithdrawal = () => {
             {!amountNumber || amountNumber <= 0
               ? "Enter Withdrawal Amount"
               : amountInUSDT < 10
-              ? `Minimum Withdrawal $10 (${isSfp ? `${minRequiredInSelected.toFixed(2)} SFP` : "10 USDT"})`
+              ? `Minimum Withdrawal $10 (${isSfp ? sfpText(10) : "10 USDT"})`
               : amountInUSDT > activeBalanceUSDT
               ? "Amount Exceeds Available Balance"
               : `Withdraw ${amountNumber.toFixed(2)} ${selectedCurrency}`}
@@ -611,9 +659,9 @@ const RequestWithdrawal = () => {
                     }`}
                   >
                     {s.approvalStatus === "APPROVED"
-                      ? "Admin Approved"
+                      ? "Ready to Withdraw"
                       : s.approvalStatus === "PENDING_APPROVAL"
-                      ? "Completed - Waiting Admin Approval"
+                      ? "Lock Completed"
                       : s.approvalStatus === "WITHDRAWN"
                       ? "Withdrawn"
                       : `Locked (${s.daysRemaining}d left)`}
@@ -636,7 +684,7 @@ const RequestWithdrawal = () => {
           </div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
-            <span>Payout: <strong className="text-slate-200">Admin Manual Approval</strong></span>
+            <span>Payout: <strong className="text-slate-200">Staking in SFP, other income in USDT</strong></span>
           </div>
         </div>
       </div>

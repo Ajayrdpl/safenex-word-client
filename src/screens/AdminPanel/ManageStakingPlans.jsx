@@ -8,22 +8,12 @@ import {
   createPlanAdmin,
   deletePlanAdmin,
 } from "../../api/admin.api";
-import { getMoneySymbol } from "../../utils/additionalFunc";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 
-const STAKING_PRESETS = {
-  180: { title: "Fixed Stake - 180 Days", min: 5, max: 5, totalRoi: 30 },
-  360: { title: "Fixed Stake - 360 Days", min: 6, max: 6, totalRoi: 72 },
-  540: { title: "Fixed Stake - 540 Days", min: 7, max: 7, totalRoi: 98 },
-  720: { title: "Fixed Stake - 720 Days", min: 8, max: 8, totalRoi: 136 },
-  365: { title: "Fixed Stake - 1 Year", min: 9, max: 9, totalRoi: 180 },
-  730: { title: "Fixed Stake - 2 Years", min: 10, max: 10, totalRoi: 240 },
-  1095: { title: "Fixed Stake - 3 Years", min: 11, max: 11, totalRoi: 316 },
-  1460: { title: "Fixed Stake - 4 Years", min: 12, max: 12, totalRoi: 416 },
-  1825: { title: "Fixed Stake - 5 Years", min: 13, max: 13, totalRoi: 520 },
-};
+const STAKING_DURATION_DAYS = 365;
+const DEFAULT_STAKING_TITLE = "SafePal Staking";
 
 const ManageStakingPlans = () => {
   const dispatch = useDispatch();
@@ -34,8 +24,8 @@ const ManageStakingPlans = () => {
   const [viewType, setViewType] = useState("grid");
 
   const [formData, setFormData] = useState({
-    title: STAKING_PRESETS[360].title,
-    lockPeriod: 360,
+    title: DEFAULT_STAKING_TITLE,
+    lockPeriod: STAKING_DURATION_DAYS,
     minAmount: 10,
     maxAmount: "",
     monthlyRoiMin: 6,
@@ -57,8 +47,8 @@ const ManageStakingPlans = () => {
         title: plan.title,
         min: plan.minAmount,
         max: plan.maxAmount,
-        duration: plan.duration,
-        lockPeriod: plan.lockPeriod || plan.duration,
+        duration: STAKING_DURATION_DAYS,
+        lockPeriod: STAKING_DURATION_DAYS,
         monthlyRoiMin: plan.monthlyRoiMin || 0,
         monthlyRoiMax: plan.monthlyRoiMax || 0,
         dailyRoi: plan.dailyRoi,
@@ -67,8 +57,8 @@ const ManageStakingPlans = () => {
         features: [
           `${plan.monthlyRoiMin}% – ${plan.monthlyRoiMax}% / month`,
           `${plan.dailyRoi}% Daily Yield`,
-          `Lock Period: ${plan.lockPeriod || plan.duration} Days`,
-          `Amount: Multiples of ${getMoneySymbol()}10`,
+          `Lock Period: ${STAKING_DURATION_DAYS} Days`,
+          `Amount: $${plan.minAmount}${plan.maxAmount ? ` – $${plan.maxAmount}` : " & Above"} (multiples of 10)`,
         ],
       }));
 
@@ -91,7 +81,7 @@ const ManageStakingPlans = () => {
     setIsModalOpen(true);
     setFormData({
       title: plan.title,
-      lockPeriod: plan.lockPeriod || plan.duration || 360,
+      lockPeriod: STAKING_DURATION_DAYS,
       minAmount: plan.min,
       maxAmount: plan.max || "",
       monthlyRoiMin: plan.monthlyRoiMin || "",
@@ -106,8 +96,8 @@ const ManageStakingPlans = () => {
     setIsCreateMode(true);
     setIsModalOpen(true);
     setFormData({
-      title: STAKING_PRESETS[360].title,
-      lockPeriod: 360,
+      title: DEFAULT_STAKING_TITLE,
+      lockPeriod: STAKING_DURATION_DAYS,
       minAmount: 10,
       maxAmount: "",
       monthlyRoiMin: 6,
@@ -121,16 +111,6 @@ const ManageStakingPlans = () => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => {
       const next = { ...prev, [name]: type === "checkbox" ? checked : value };
-
-      if (name === "lockPeriod") {
-        const preset = STAKING_PRESETS[Number(value)];
-        if (preset) {
-          next.monthlyRoiMin = preset.min;
-          next.monthlyRoiMax = preset.max;
-          next.dailyRoi = (preset.min / 30).toFixed(2);
-          if (isCreateMode) next.title = preset.title;
-        }
-      }
 
       if (name === "monthlyRoiMin" && value !== "") {
         const daily = (parseFloat(value) / 30).toFixed(2);
@@ -148,7 +128,7 @@ const ManageStakingPlans = () => {
       return;
     }
 
-    const lockDays = parseInt(formData.lockPeriod, 10);
+    const lockDays = STAKING_DURATION_DAYS;
     const minMo = Number(parseFloat(formData.monthlyRoiMin).toFixed(2));
     const maxMo =
       formData.monthlyRoiMax !== ""
@@ -159,18 +139,24 @@ const ManageStakingPlans = () => {
         ? Number(parseFloat(formData.dailyRoi).toFixed(2))
         : Number((minMo / 30).toFixed(2));
 
-    const preset = STAKING_PRESETS[lockDays];
+    const minAmount = Number(formData.minAmount);
+    const maxAmount = Number(formData.maxAmount) || 0; // 0 = no upper limit
+    if (minAmount < 10 || (maxAmount > 0 && maxAmount < minAmount)) {
+      toast.error("Minimum amount must be at least 10 and not more than the maximum");
+      return;
+    }
+
     const payload = {
       planType: "STAKING",
       title: formData.title.trim(),
       duration: lockDays,
       lockPeriod: lockDays,
-      minAmount: 10,
-      maxAmount: 0,
+      minAmount,
+      maxAmount,
       monthlyRoiMin: minMo,
       monthlyRoiMax: maxMo,
       dailyRoi: daily,
-      totalRoi: preset ? preset.totalRoi : Number((daily * lockDays).toFixed(2)),
+      totalRoi: Number(((minMo / 30) * lockDays).toFixed(2)),
       status: Boolean(formData.status),
     };
 
@@ -254,8 +240,10 @@ const ManageStakingPlans = () => {
     {
       header: "Stake Amount",
       accessor: "min",
-      cell: () => (
-        <span className="text-slate-300 text-xs font-medium">Multiples of $10</span>
+      cell: (row) => (
+        <span className="text-slate-300 text-xs font-medium">
+          ${row.min}{row.max > 0 ? ` – $${row.max}` : " & Above"}
+        </span>
       ),
     },
     {
@@ -306,7 +294,7 @@ const ManageStakingPlans = () => {
             Manage Staking Plans
           </h1>
           <p className="text-slate-400 mt-1 text-xs sm:text-sm">
-            Configure Fixed Staking Yield plans (180D: 5% up to 5 Years: 13% monthly).
+            Configure staking yield plans with a 365-day lock period.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
@@ -387,22 +375,9 @@ const ManageStakingPlans = () => {
             <form onSubmit={handleFormSubmit} className="space-y-4">
               <div>
                 <label className="text-sm text-slate-400">Lock Period</label>
-                <select
-                  name="lockPeriod"
-                  value={formData.lockPeriod}
-                  onChange={handleFormChange}
-                  className="w-full mt-1 p-2.5 rounded-xl bg-slate-800 text-white border border-slate-700"
-                >
-                  <option value="180">180 Days (5% / month)</option>
-                  <option value="360">360 Days (6% / month)</option>
-                  <option value="540">540 Days (7% / month)</option>
-                  <option value="720">720 Days (8% / month)</option>
-                  <option value="365">1 Year / 365 Days (9% / month)</option>
-                  <option value="730">2 Years / 730 Days (10% / month)</option>
-                  <option value="1095">3 Years / 1095 Days (11% / month)</option>
-                  <option value="1460">4 Years / 1460 Days (12% / month)</option>
-                  <option value="1825">5 Years / 1825 Days (13% / month)</option>
-                </select>
+                <div className="w-full mt-1 p-2.5 rounded-xl bg-slate-800 text-white border border-slate-700">
+                  {STAKING_DURATION_DAYS} Days (Fixed)
+                </div>
               </div>
 
               <div>
@@ -414,6 +389,35 @@ const ManageStakingPlans = () => {
                   onChange={handleFormChange}
                   className="w-full mt-1 p-2.5 rounded-xl bg-slate-800 text-white border border-slate-700"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm text-slate-400">Min Amount ($)</label>
+                  <input
+                    type="number"
+                    step="10"
+                    name="minAmount"
+                    value={formData.minAmount}
+                    onChange={handleFormChange}
+                    placeholder="10"
+                    className="w-full mt-1 p-2.5 rounded-xl bg-slate-800 text-white border border-slate-700"
+                    min="0"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm text-slate-400">Max Amount ($)</label>
+                  <input
+                    type="number"
+                    step="10"
+                    name="maxAmount"
+                    value={formData.maxAmount}
+                    onChange={handleFormChange}
+                    placeholder="Empty for no limit"
+                    className="w-full mt-1 p-2.5 rounded-xl bg-slate-800 text-white border border-slate-700"
+                    min="0"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -457,7 +461,7 @@ const ManageStakingPlans = () => {
               </div>
 
               <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 text-xs text-amber-200">
-                Users enter the stake amount manually in multiples of <strong>$10</strong> (e.g. $10, $20, $50, $100...).
+                Users enter the stake amount in multiples of <strong>$10</strong> (e.g. $10, $20, $50, $100). SFP is shown at the live price.
               </div>
 
               <label className="flex items-center text-white gap-2 cursor-pointer">

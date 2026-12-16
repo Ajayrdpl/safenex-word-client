@@ -22,6 +22,7 @@ import {
 import aiTradeBg from "../../assets/Landing/ai-trade.jpg";
 import UserActivityProgress from "../../components/Screen/UserPanel/UserActivityProgress";
 import SafePalLiveMarketCard from "../../components/Screen/UserPanel/SafePalLiveMarketCard";
+import ThailandTourBanner from "../../components/Screen/UserPanel/ThailandTourBanner";
 import { Bot, TrendingUp } from "lucide-react";
 
 const Dashboard1 = () => {
@@ -29,7 +30,6 @@ const Dashboard1 = () => {
   const role = useSelector((state) => state?.isLoggedUser?.role);
   const userInfo = useSelector((state) => state?.isLoggedUser?.data);
   const access = localStorage.getItem("access");
-  console.log(access, "access");
   // const role = "ADMIN";
 
   const navigate = useNavigate();
@@ -300,6 +300,8 @@ const Dashboard1 = () => {
           </div>
         </div>
       )}
+
+      {role === "USER" && <ThailandTourBanner />}
 
       {role === "USER" && (
         <SafePalLiveMarketCard

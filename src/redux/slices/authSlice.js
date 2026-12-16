@@ -20,7 +20,6 @@ const authSlice = createSlice({
   reducers: {
     loginUser(state, action) {
       const { token, userId, role, data } = action.payload;
-      console.log(token, userId, role, data);
       state.token = token;
       state.role = role;
       state.userId = userId;

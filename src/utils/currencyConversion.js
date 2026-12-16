@@ -3,11 +3,10 @@
  * Handles conversion between USDT and SafePal Coin (SFP)
  */
 
-// Current rate (will be updated from backend):
-// 1 USDT = 4 SFP (1 SFP = 0.25 USDT)
+// Live rate from the backend. 0 means no price has been received yet: there is no fixed fallback.
 const CONVERSION_RATES = {
-    SFP_TO_USDT: 0.25,    // 1 SFP = 0.25 USDT
-    USDT_TO_SFP: 4,       // 1 USDT = 4 SFP
+    SFP_TO_USDT: 0,
+    USDT_TO_SFP: 0,
 };
 import { Axios } from "../constants/mainContent";
 
@@ -238,7 +237,7 @@ export const initConversionRates = async (apiUrl = '/sfp-price') => {
     try {
         await fetchRatesFromBackend(apiUrl);
     } catch (err) {
-        // ignore - keep using static fallback rates
+        // ignore - the next refresh tries again
         // console.warn('initConversionRates failed', err);
     }
 };

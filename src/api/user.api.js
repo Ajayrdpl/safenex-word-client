@@ -1,6 +1,33 @@
 import { Axios } from "../constants/mainContent";
+import { signWalletAction } from "../utils/walletSignature";
 
 const userApi = "/user";
+
+const toFailure = (error) => ({
+  success: false,
+  status: error?.response?.status,
+  message: error?.response?.data?.message || error?.message || "API error",
+});
+
+/** Signs the action with the registered wallet, then sends it. */
+const postSigned = async (purpose, path, payload) => {
+  try {
+    const proof = await signWalletAction(purpose, payload);
+    const response = await Axios.post(`${userApi}/${path}`, { ...payload, ...proof });
+    return response?.data;
+  } catch (error) {
+    return toFailure(error);
+  }
+};
+
+const postPayment = async (path, payload) => {
+  try {
+    const response = await Axios.post(`${userApi}/${path}`, payload);
+    return response?.data;
+  } catch (error) {
+    return toFailure(error);
+  }
+};
 
 export const loginUser = async (payload) => {
   try {
@@ -24,17 +51,8 @@ export async function getIncomeWeakData() {
   }
 }
 
-export async function sendPaymentDetail(payload) {
-  try {
-    const response = await Axios.post(`${userApi}/investment`, payload);
-    return response?.data;
-  } catch (error) {
-    return {
-      success: false,
-      message: error?.response?.data?.message || error.message || "Investment failed"
-    };
-  }
-}
+// The payload already carries the signature: it is signed before the payment is made (utils/usdtInvestment)
+export const sendPaymentDetail = (payload) => postPayment("investment", payload);
 
 export async function getPackageInfo() {
   try {
@@ -72,18 +90,8 @@ export async function getPlanReinvestmentHistory() {
   }
 }
 
-export async function reinvestFromIncomeForPlan(payload) {
-  try {
-    const response = await Axios.post(`${userApi}/reinvest-plan`, payload, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    return response?.data;
-  } catch (error) {
-    return error;
-  }
-}
+export const reinvestFromIncomeForPlan = (payload) =>
+  postSigned("reinvest-plan", "reinvest-plan", payload);
 
 export async function getDirectUsers() {
   try {
@@ -314,41 +322,14 @@ export const getROIWalletBalance = async () => {
   }
 };
 
-export const depositFromROIWallet = async (payload) => {
-  try {
-    const response = await Axios.post(
-      `${userApi}/tx/deposit-from-roi-wallet`,
-      payload
-    );
-    return response?.data;
-  } catch (error) {
-    return { success: false, message: error.message || "API error" };
-  }
-};
+export const depositFromROIWallet = (payload) =>
+  postSigned("roi-deposit", "tx/deposit-from-roi-wallet", payload);
 
-export const depositForOtherUser = async (payload) => {
-  try {
-    const response = await Axios.post(
-      `${userApi}/tx/deposit-for-other-user`,
-      payload
-    );
-    return response?.data;
-  } catch (error) {
-    return { success: false, message: error.message || "API error" };
-  }
-};
+export const depositForOtherUser = (payload) =>
+  postSigned("topup-user", "tx/deposit-for-other-user", payload);
 
-export const transferROIWallet = async (payload) => {
-  try {
-    const response = await Axios.post(
-      `${userApi}/tx/transfer-roi-wallet`,
-      payload
-    );
-    return response?.data;
-  } catch (error) {
-    return { success: false, message: error.message || "API error" };
-  }
-};
+export const transferROIWallet = (payload) =>
+  postSigned("roi-transfer", "tx/transfer-roi-wallet", payload);
 
 export const generateWithdrawalRequest = async (payload) => {
   try {
@@ -452,20 +433,8 @@ export const getOptForWithdrawal = async () => {
   }
 };
 
-export const verifyWithdrawalDetails = async (payload) => {
-  try {
-    const response = await Axios.post(
-      `${userApi}/tx/withdrawal-request`,
-      payload
-    );
-    return response?.data;
-  } catch (error) {
-    return {
-      success: false,
-      message: error?.response?.data?.message || error?.response?.data?.error || error?.message || "Withdrawal failed"
-    };
-  }
-};
+export const verifyWithdrawalDetails = (payload) =>
+  postSigned("withdrawal", "tx/withdrawal-request", payload);
 
 // NEW: Dual Withdrawal System APIs
 export const getWithdrawalEligibility = async () => {
@@ -477,35 +446,11 @@ export const getWithdrawalEligibility = async () => {
   }
 };
 
-export const requestTypedWithdrawal = async (payload) => {
-  try {
-    const response = await Axios.post(
-      `${userApi}/tx/withdrawal-typed-request`,
-      payload
-    );
-    return response?.data;
-  } catch (error) {
-    return { success: false, message: error?.response?.data?.message || error.message || "API error" };
-  }
-};
+export const requestTypedWithdrawal = (payload) =>
+  postSigned("withdrawal", "tx/withdrawal-typed-request", payload);
 
 
-export const investInDollarBank = async (payload) => {
-  try {
-    const response = await Axios.post(
-      `${userApi}/dollar-bank/invest`,
-      payload,
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-    return response?.data;
-  } catch (error) {
-    return error?.response?.data || error;
-  }
-};
+export const investInDollarBank = (payload) => postPayment("dollar-bank/invest", payload);
 
 export const getUserDollarBankInvestments = async () => {
   try {
@@ -516,39 +461,11 @@ export const getUserDollarBankInvestments = async () => {
   }
 };
 
-export const requestDollarBankWithdrawal = async (payload) => {
-  try {
-    const response = await Axios.post(
-      `${userApi}/dollar-bank/withdraw`,
-      payload,
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-    return response?.data;
-  } catch (error) {
-    return error?.response?.data || error;
-  }
-};
+export const requestDollarBankWithdrawal = (payload) =>
+  postSigned("dollar-bank-withdraw", "dollar-bank/withdraw", payload);
 
-export const investInDollarBankFromWithdrawalWallet = async (payload) => {
-  try {
-    const response = await Axios.post(
-      `${userApi}/dollar-bank/invest-from-withdrawal-wallet`,
-      payload,
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-    return response?.data;
-  } catch (error) {
-    return error?.response?.data || error;
-  }
-};
+export const investInDollarBankFromWithdrawalWallet = (payload) =>
+  postSigned("dollar-bank-transfer", "dollar-bank/invest-from-withdrawal-wallet", payload);
 
 // Reinvestment APIs
 export const getAvailableIncomeBalance = async () => {
@@ -560,18 +477,8 @@ export const getAvailableIncomeBalance = async () => {
   }
 };
 
-export const reinvestFromIncome = async (payload) => {
-  try {
-    const response = await Axios.post(`${userApi}/reinvest`, payload, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    return response?.data;
-  } catch (error) {
-    return error?.response?.data || { success: false, message: error.message || "API error" };
-  }
-};
+export const reinvestFromIncome = (payload) =>
+  postSigned("reinvest", "reinvest", payload);
 
 export const getReinvestmentHistory = async () => {
   try {

@@ -4,7 +4,24 @@ import { useDispatch } from "react-redux";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import { toast } from "react-toastify";
 import { AddUserFund, getAllUsers, getPlanInfoAdmin } from "../../api/admin.api";
-import { Search, User, Layers, DollarSign, ChevronDown, Check, X } from "lucide-react";
+import { Search, User, Layers, DollarSign, ChevronDown, Check, X, Lock, TrendingUp } from "lucide-react";
+
+const PLAN_TYPES = [
+  {
+    value: "STAKING",
+    label: "Staking",
+    hint: "Principal locked for 365 days",
+    icon: Lock,
+    activeClass: "border-amber-400 bg-amber-500/15 text-amber-300",
+  },
+  {
+    value: "TRADING",
+    label: "Trading",
+    hint: "Monthly trading plans",
+    icon: TrendingUp,
+    activeClass: "border-blue-400 bg-blue-500/15 text-blue-300",
+  },
+];
 
 const AddFund = () => {
   const dispatch = useDispatch();
@@ -13,6 +30,7 @@ const AddFund = () => {
   const [userSearch, setUserSearch] = useState("");
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
+  const [planType, setPlanType] = useState("");
   const [selectedPlanId, setSelectedPlanId] = useState("");
   const [amount, setAmount] = useState("");
   const dropdownRef = useRef(null);
@@ -71,10 +89,31 @@ const AddFund = () => {
       .slice(0, 50);
   }, [users, userSearch]);
 
+  const planTypeLabel = PLAN_TYPES.find((type) => type.value === planType)?.label || "";
+
+  const visiblePlans = useMemo(
+    () =>
+      plans
+        .filter((plan) => plan.planType === planType)
+        .sort(
+          (a, b) =>
+            Number(a.minAmount || 0) - Number(b.minAmount || 0) ||
+            Number(a.monthlyRoiMin || 0) - Number(b.monthlyRoiMin || 0)
+        ),
+    [plans, planType]
+  );
+
   const selectedPlan = useMemo(
     () => plans.find((p) => p._id === selectedPlanId) || null,
     [plans, selectedPlanId]
   );
+
+  const handlePlanTypeChange = (type) => {
+    if (type === planType) return;
+    setPlanType(type);
+    setSelectedPlanId("");
+    setAmount("");
+  };
 
   const handlePlanChange = (e) => {
     const planId = e.target.value;
@@ -112,8 +151,12 @@ const AddFund = () => {
       toast.error("Please select a user from the dropdown");
       return;
     }
-    if (!selectedPlanId) {
-      toast.error("Please select an investment plan");
+    if (!planType) {
+      toast.error("Please select Staking or Trading");
+      return;
+    }
+    if (!selectedPlan) {
+      toast.error(`Please select a ${planTypeLabel.toLowerCase()} plan`);
       return;
     }
 
@@ -122,20 +165,17 @@ const AddFund = () => {
       toast.error("Minimum investment amount is $10");
       return;
     }
-    if (selectedPlan?.planType === "STAKING") {
-      if (numberAmount % 10 !== 0) {
-        toast.error("Staking amount must be in multiples of $10 (e.g. $10, $20, $30)");
-        return;
-      }
-    } else {
-      if (selectedPlan && numberAmount < selectedPlan.minAmount) {
-        toast.error(`Minimum amount for ${selectedPlan.title} is $${selectedPlan.minAmount}`);
-        return;
-      }
-      if (selectedPlan && selectedPlan.maxAmount > 0 && numberAmount > selectedPlan.maxAmount) {
-        toast.error(`Maximum amount for ${selectedPlan.title} is $${selectedPlan.maxAmount}`);
-        return;
-      }
+    if (planType === "STAKING" && numberAmount % 10 !== 0) {
+      toast.error("Staking amount must be in multiples of $10 (e.g. $10, $20, $30)");
+      return;
+    }
+    if (numberAmount < selectedPlan.minAmount) {
+      toast.error(`Minimum amount for ${selectedPlan.title} is $${selectedPlan.minAmount}`);
+      return;
+    }
+    if (selectedPlan.maxAmount > 0 && numberAmount > selectedPlan.maxAmount) {
+      toast.error(`Maximum amount for ${selectedPlan.title} is $${selectedPlan.maxAmount}`);
+      return;
     }
 
     dispatch(setLoading(true));
@@ -144,6 +184,7 @@ const AddFund = () => {
         userId: selectedUser._id,
         username: selectedUser.username || selectedUser.id,
         planId: selectedPlanId,
+        planType,
         amount: numberAmount,
       });
 
@@ -162,6 +203,7 @@ const AddFund = () => {
         );
         setAmount("");
         setSelectedPlanId("");
+        setPlanType("");
         setSelectedUser(null);
         setUserSearch("");
       } else {
@@ -187,7 +229,7 @@ const AddFund = () => {
             Add Fund &amp; Invest for User
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Select a user and plan to credit investment. 8% Direct Referral Income is distributed automatically to the sponsor.
+            Select a user, choose Staking or Trading, then pick a plan. 8% Direct Referral Income is distributed automatically to the sponsor.
           </p>
         </div>
 
@@ -313,21 +355,54 @@ const AddFund = () => {
             )}
           </div>
 
-          {/* Plan / Package Dropdown */}
+          {/* Investment type */}
+          <fieldset>
+            <legend className="text-xs sm:text-sm font-semibold text-slate-300 mb-2">
+              Investment Type
+            </legend>
+            <div className="grid grid-cols-2 gap-3">
+              {PLAN_TYPES.map(({ value, label, hint, icon: Icon, activeClass }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={planType === value}
+                  onClick={() => handlePlanTypeChange(value)}
+                  className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
+                    planType === value
+                      ? activeClass
+                      : "border-slate-700/80 bg-slate-950/70 text-slate-300 hover:border-slate-500"
+                  }`}
+                >
+                  <Icon className="w-5 h-5 shrink-0" />
+                  <span>
+                    <span className="block text-sm font-bold">{label}</span>
+                    <span className="block text-[11px] text-slate-400">{hint}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          {/* Plans of the chosen type only */}
+          {planType && (
           <div>
             <label className="text-xs sm:text-sm font-semibold text-slate-300 mb-2 flex items-center gap-2">
               <Layers className="w-4 h-4 text-amber-400" />
-              Select Plan / Package
+              Select {planTypeLabel} Plan
             </label>
             <select
               value={selectedPlanId}
               onChange={handlePlanChange}
               className="w-full bg-slate-950/70 border border-slate-700/80 rounded-xl py-3 px-4 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
             >
-              <option value="">-- Choose an Investment Plan --</option>
-              {plans.map((plan) => (
+              <option value="">
+                {visiblePlans.length > 0
+                  ? `-- Choose a ${planTypeLabel} Plan --`
+                  : `No active ${planTypeLabel.toLowerCase()} plan`}
+              </option>
+              {visiblePlans.map((plan) => (
                 <option key={plan._id} value={plan._id}>
-                  [{plan.planType}] {plan.title} — {getMoneySymbol()}
+                  {plan.title} — {getMoneySymbol()}
                   {plan.minAmount} to{" "}
                   {plan.maxAmount > 0 ? `${getMoneySymbol()}${plan.maxAmount}` : "Above"} (
                   {plan.monthlyRoiMin
@@ -368,6 +443,7 @@ const AddFund = () => {
               </div>
             )}
           </div>
+          )}
 
           {/* Fund Amount */}
           <div>
@@ -404,7 +480,7 @@ const AddFund = () => {
             type="submit"
             className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 text-white py-3.5 rounded-xl font-bold text-base transition-all shadow-lg shadow-blue-600/25 cursor-pointer active:scale-[0.99]"
           >
-            Confirm Investment {amount ? `${getMoneySymbol()}${amount}` : ""}
+            Confirm {planTypeLabel} Investment {amount ? `${getMoneySymbol()}${amount}` : ""}
           </button>
         </form>
       </div>

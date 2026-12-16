@@ -7,8 +7,10 @@ import DataTable from "../../components/Screen/UserPanel/DataTable";
 import StatCard from "../../components/Screen/UserPanel/StatCard";
 import { getAdminStakingLevelIncomeHistory } from "../../api/admin.api";
 import { isToday } from "../../utils/helper";
+import { useSfpRate } from "../../hooks/useSfpRate";
 
 const AdminStakingLevelIncomeHistory = () => {
+  const { usdWithSfp } = useSfpRate();
   const [history, setHistory] = useState([]);
   const [totalIncome, setTotalIncome] = useState(0);
   const [todayTotal, setTodayTotal] = useState(0);
@@ -91,7 +93,7 @@ const AdminStakingLevelIncomeHistory = () => {
       accessor: "amount",
       cell: (row) => (
         <span className="font-semibold text-slate-200 text-nowrap">
-          $ {Number(row?.amount ?? 0).toFixed(4)}
+          {usdWithSfp(row?.amount, 4)}
         </span>
       ),
     },
@@ -109,7 +111,7 @@ const AdminStakingLevelIncomeHistory = () => {
       accessor: "income",
       cell: (row) => (
         <span className="font-bold text-emerald-400 text-nowrap">
-          $ {Number(row?.income ?? 0).toFixed(4)}
+          {usdWithSfp(row?.income, 4)}
         </span>
       ),
     },
@@ -127,12 +129,12 @@ const AdminStakingLevelIncomeHistory = () => {
   const cardData = [
     {
       title: "Total Staking Level Income",
-      value: `$ ${totalIncome.toFixed(4)}`,
+      value: usdWithSfp(totalIncome, 4),
       icon: "https://img.icons8.com/3d-fluency/94/layers.png",
     },
     {
       title: "Today's Staking Level Income",
-      value: `$ ${todayTotal.toFixed(4)}`,
+      value: usdWithSfp(todayTotal, 4),
       icon: "https://img.icons8.com/3d-fluency/94/sales-performance.png",
     },
     {

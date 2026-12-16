@@ -225,9 +225,6 @@ const SafePalLiveMarketCard = ({
                 <Coins className="w-4 h-4 text-amber-400" />
                 Your Dashboard Portfolio
               </span>
-              <span className="text-[10px] text-slate-400">
-                1$ = 1 SFP Plan Unit
-              </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -237,7 +234,7 @@ const SafePalLiveMarketCard = ({
                   ${investmentUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-[10px] text-slate-400">
-                  {liveMarketUsd > 0 ? `≈ ${toLiveSfp(investmentUsd).toFixed(2)} SFP` : `${investmentUsd.toFixed(2)} SFP`}
+                  {liveMarketUsd > 0 ? `≈ ${toLiveSfp(investmentUsd).toFixed(2)} SFP` : "— SFP"}
                 </p>
               </div>
 
@@ -247,7 +244,7 @@ const SafePalLiveMarketCard = ({
                   ${currentIncomeUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-[10px] text-slate-400">
-                  {liveMarketUsd > 0 ? `≈ ${toLiveSfp(currentIncomeUsd).toFixed(2)} SFP` : `${currentIncomeUsd.toFixed(2)} SFP`}
+                  {liveMarketUsd > 0 ? `≈ ${toLiveSfp(currentIncomeUsd).toFixed(2)} SFP` : "— SFP"}
                 </p>
               </div>
 
@@ -257,7 +254,7 @@ const SafePalLiveMarketCard = ({
                   ${totalIncomeUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-[10px] text-slate-400">
-                  {liveMarketUsd > 0 ? `≈ ${toLiveSfp(totalIncomeUsd).toFixed(2)} SFP` : `${totalIncomeUsd.toFixed(2)} SFP`}
+                  {liveMarketUsd > 0 ? `≈ ${toLiveSfp(totalIncomeUsd).toFixed(2)} SFP` : "— SFP"}
                 </p>
               </div>
             </div>

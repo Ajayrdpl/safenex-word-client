@@ -32,9 +32,9 @@ const incomeOverview = [
   },
   {
     id: 4,
-    title: "Fixed Staking Yield",
-    nature: "360D – 5 Years Lock",
-    desc: "Stake once starting at 360 Days (8%/mo) up to 5 Years (13%/mo), credited daily (Monthly ÷ 30) plus 5-level 15% Staking Level Income.",
+    title: "SafePal Staking",
+    nature: "365 Days Lock",
+    desc: "Stake SafePal Coin for 365 days, with income credited daily (Monthly ÷ 30) plus 5-level 15% Staking Level Income.",
     icon: Lock,
   },
   {
@@ -67,12 +67,10 @@ const levelIncome = [
 ];
 
 const stakingPlans = [
-  { period: "360 Days", monthly: "8% / month", total: "~96%" },
-  { period: "540 Days", monthly: "9% / month", total: "~162%" },
-  { period: "720 Days", monthly: "10% / month", total: "~240%" },
-  { period: "3 Years", monthly: "11% / month", total: "~396%" },
-  { period: "4 Years", monthly: "12% / month", total: "~576%" },
-  { period: "5 Years", monthly: "13% / month", total: "~780%" },
+  { amount: "$10 – $200", monthly: "8% / month", total: "~97.33%" },
+  { amount: "$200 – $500", monthly: "9% / month", total: "~109.5%" },
+  { amount: "$500 – $1,000", monthly: "10% / month", total: "~121.67%" },
+  { amount: "$1,000 – $1,500", monthly: "11% / month", total: "~133.83%" },
 ];
 
 const achievementRewards = [
@@ -100,7 +98,7 @@ const royaltySlabs = [
 const tabs = [
   { id: "trading", label: "Trading Income" },
   { id: "referral", label: "Direct & Level Income" },
-  { id: "staking", label: "Fixed Staking" },
+  { id: "staking", label: "SafePal Staking" },
   { id: "rewards", label: "Achievement Rewards" },
   { id: "royalty", label: "Royalty Club" },
 ];
@@ -277,20 +275,20 @@ const SafenexIncomePlan = () => {
                     className="w-7 h-7 rounded-full object-cover border border-purple-400/60"
                   />
                   <span className="text-xs font-semibold text-purple-200">
-                    Stake in SafePal Coin • <strong className="text-amber-300">$1 = 1 SFP</strong>
+                    Stake in SafePal Coin •                     <strong className="text-amber-300">365-day term</strong>
                   </span>
                 </div>
                 <h3 className="text-xl sm:text-3xl font-bold text-blue-300">
-                  SafePal Coin Fixed Staking Yield &amp; 5-Level Bonus (15%)
+                  SafePal Coin Staking &amp; 5-Level Bonus (15%)
                 </h3>
                 <p className="text-xs sm:text-sm text-white/65 mt-2">
-                  Stake SafePal Coin (1$ = 1 SFP) starting from 360 Days (8%/mo) &amp; 540 Days (9%/mo), credited daily (Monthly ÷ 30). Sponsors earn 5-level commission on Staking ROI: L1 (5%), L2 (4%), L3 (3%), L4 (2%), L5 (1%).
+                  Stake SafePal Coin (SFP) for 365 days. Staking income is credited daily (Monthly ÷ 30). Sponsors earn 5-level commission on Staking ROI: L1 (5%), L2 (4%), L3 (3%), L4 (2%), L5 (1%).
                 </p>
               </div>
               <div className="max-w-4xl mx-auto overflow-x-auto rounded-2xl border border-white/10">
                 <div className="min-w-[340px]">
                   <div className="grid grid-cols-3 bg-white/10 px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-blue-300">
-                    <div>Lock Period</div>
+                    <div>Stake Amount</div>
                     <div className="text-center">Monthly Staking Income</div>
                     <div className="text-right">Total Return</div>
                   </div>
@@ -299,7 +297,7 @@ const SafenexIncomePlan = () => {
                       key={idx}
                       className="grid grid-cols-3 items-center border-t border-white/10 px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-base hover:bg-white/5 transition-colors"
                     >
-                      <div className="font-medium text-white">{plan.period}</div>
+                      <div className="font-medium text-white">{plan.amount}</div>
                       <div className="text-center text-emerald-300 font-semibold">
                         {plan.monthly}
                       </div>

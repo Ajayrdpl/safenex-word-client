@@ -83,6 +83,28 @@ const AddFundHistory = () => {
       searchValue: (row) => row?.investment?.toString() || "",
     },
     {
+      header: "Plan Type",
+      accessor: "plan.planType",
+      cell: (row) => (
+        <span
+          className={`font-semibold ${
+            row?.plan?.planType === "STAKING" ? "text-amber-300" : "text-blue-300"
+          }`}
+        >
+          {row?.plan?.planType || "N/A"}
+        </span>
+      ),
+      searchValue: (row) => row?.plan?.planType || "",
+    },
+    {
+      header: "Plan",
+      accessor: "plan.title",
+      cell: (row) => (
+        <span className="font-medium text-white">{row?.plan?.title || "N/A"}</span>
+      ),
+      searchValue: (row) => row?.plan?.title || "",
+    },
+    {
       header: "Percentage",
       accessor: "percentage",
       cell: (row) => (

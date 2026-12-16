@@ -60,7 +60,6 @@ export const fetchSafePalLiveMarket = async () => {
         sparkline_7d: Array.isArray(coin?.sparkline_in_7d?.price) ? coin.sparkline_in_7d.price : [],
         last_updated: coin?.last_updated || new Date().toISOString(),
         source: 'Safenex Live SafePal Feed',
-        safenexParityUsd: 1,
     };
 };
 
