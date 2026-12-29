@@ -25,7 +25,7 @@ const authSlice = createSlice({
       state.userId = userId;
       state.data = data;
       state.isLoggedIn = true;
-      saveToken(userId, token, role,data);
+      saveToken(userId, token, role, data);
     },
 
     logoutUser(state) {

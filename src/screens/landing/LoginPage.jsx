@@ -53,14 +53,9 @@ const LoginPage = () => {
             data: response?.data,
           })
         );
-        Swal.fire({
-          icon: "success",
-          title: "Login Success",
-          text: "You have logged in successfully",
-          timer: 3000,
-        }).then(() => {
-          navigate(AuthenticatedUserRouters.DASHBOARD);
-        });
+        Swal.close();
+        toast.success("You have logged in successfully");
+        navigate(AuthenticatedUserRouters.DASHBOARD);
       } else {
         toast.error(response?.message || "Something went wrong");
       }

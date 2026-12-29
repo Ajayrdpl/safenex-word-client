@@ -131,14 +131,9 @@ const RegisterPage = () => {
             data: response?.data,
           })
         );
-        Swal.fire({
-          icon: "success",
-          title: "Registration Success",
-          text: "You have registered successfully",
-          timer: 3000,
-        }).then(() => {
-          handleNavigate();
-        });
+        Swal.close();
+        toast.success("You have registered successfully");
+        handleNavigate();
       } else {
         toast.error(
           response?.message || "Something went wrong"
