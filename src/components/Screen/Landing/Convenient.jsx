@@ -1,5 +1,5 @@
 import React from 'react';
-import x3 from '../../../assets/Landing/dashboard.jpg'
+import x3 from '../../../assets/Landing/x3.png'
 
 const Convenient = () => {
   return (
